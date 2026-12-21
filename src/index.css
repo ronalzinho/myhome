@@ -43,6 +43,10 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .header-nav { display: flex; gap: 8px; }
 .nav-pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 2px solid var(--ink); font-weight: 700; }
 .nav-pill.active { background: var(--ink); color: #fff; }
+/* 찜한 곳: 글자 없이 하트만. 찜이 있으면 빨갛게 채워져요. */
+.nav-heart { gap: 6px; padding: 0 14px; min-width: 44px; justify-content: center; color: var(--ink); }
+.nav-heart.active { background: #fff; color: var(--ink); }
+.nav-count { font-weight: 700; font-size: 15px; }
 
 /* 히어로 */
 .hero { position: relative; padding: 36px var(--pad) 150px; overflow: hidden; }
@@ -167,4 +171,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
   .is-detail .tabbar { display: none; }
   .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; color: var(--mute); font-size: 13px; font-weight: 500; }
   .tab.active { color: var(--teal); font-weight: 700; }
+  .tab-heart { flex-direction: row; gap: 6px; }
+  .tab-heart .nav-count { color: var(--red); }
 }

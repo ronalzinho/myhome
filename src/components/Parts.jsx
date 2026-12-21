@@ -96,7 +96,14 @@ export function Header() {
       <Link to="/" className="logo">주말여행</Link>
       <nav className="header-nav" aria-label="주요 메뉴">
         <NavLink to="/" end className="nav-pill">탐색</NavLink>
-        <NavLink to="/saved" className="nav-pill">찜한 곳 {saved.length}</NavLink>
+        <NavLink
+          to="/saved"
+          className="nav-pill nav-heart"
+          aria-label={saved.length > 0 ? `찜한 곳 ${saved.length}곳` : '찜한 곳'}
+        >
+          <HeartIcon on={saved.length > 0} size={22} />
+          {saved.length > 0 && <span className="nav-count">{saved.length}</span>}
+        </NavLink>
       </nav>
     </header>
   )
@@ -113,9 +120,13 @@ export function TabBar() {
         </svg>
         <span>탐색</span>
       </NavLink>
-      <NavLink to="/saved" className="tab">
-        <HeartIcon on={false} size={24} />
-        <span>찜한 곳 {saved.length}</span>
+      <NavLink
+        to="/saved"
+        className="tab tab-heart"
+        aria-label={saved.length > 0 ? `찜한 곳 ${saved.length}곳` : '찜한 곳'}
+      >
+        <HeartIcon on={saved.length > 0} size={28} />
+        {saved.length > 0 && <span className="nav-count">{saved.length}</span>}
       </NavLink>
     </nav>
   )
