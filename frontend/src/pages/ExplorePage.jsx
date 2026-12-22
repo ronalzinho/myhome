@@ -34,6 +34,8 @@ export default function ExplorePage() {
         const next = new URLSearchParams(prev)
         if (value) next.set(key, value)
         else next.delete(key)
+        // 조건이 바뀌면 처음 개수부터 다시 보여 줘요.
+        if (key !== 'n' && next.get(key) !== prev.get(key)) next.delete('n')
         return next
       },
       { replace: true },
@@ -41,12 +43,15 @@ export default function ExplorePage() {
   }
 
   useEffect(() => {
+    // 검색어가 그대로면 주소를 다시 쓰지 않아요. (그사이 누른 '더 보기'가 지워지지 않게)
+    if (text.trim() === (params.get('q') ?? '')) return undefined
     const timer = setTimeout(() => update('q', text.trim()), 250)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
 
-  const query = new URLSearchParams({ region, type, q: params.get('q') ?? '' })
+  const size = Number(params.get('n')) || 24
+  const query = new URLSearchParams({ region, type, q: params.get('q') ?? '', size })
   const { data, error, retry } = useApi(`/api/tours?${query}`)
   const shown = data?.items ?? []
 
@@ -120,6 +125,11 @@ export default function ExplorePage() {
               필터 초기화
             </button>
           </EmptyState>
+        )}
+        {!error && data && shown.length < data.total && (
+          <button type="button" className="btn-teal" onClick={() => update('n', String(size + 24))}>
+            더 보기
+          </button>
         )}
       </main>
     </>

@@ -1,12 +1,20 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app import config
 from app.db import store
 from app.errors import ApiError
 from app.routers import admin, reviews, tours
 
 app = FastAPI(title="주말여행 API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "X-Admin-Key"],
+)
 app.include_router(tours.router)
 app.include_router(reviews.router)
 app.include_router(admin.router)

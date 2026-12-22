@@ -33,6 +33,20 @@ backend/.venv/Scripts/python.exe backend/scripts/seed_mock.py
 
 5. 서버를 껐다가 다시 켭니다. (`.env` 변경은 자동으로 반영되지 않습니다)
 
+## 관광공사 실제 데이터
+
+Supabase 와 `TOUR_API_KEY` 가 설정된 상태에서 실행합니다. 지역·분류마다 20곳을 가져옵니다(API 28번 호출).
+
+```powershell
+backend/.venv/Scripts/python.exe backend/scripts/sync_tours.py
+```
+
+소개글·운영 시간·사진 같은 상세 정보는 상세 화면을 처음 열 때 가져와 저장하고 7일 뒤 다시 가져옵니다. 무장애 정보는 `무장애 여행정보` 활용신청을 따로 해야 나옵니다.
+
+## CORS
+
+`.env` 의 `ALLOWED_ORIGINS` 에 적은 주소의 화면만 서버를 직접 부를 수 있습니다.
+
 ## 관리자
 
 `/docs` 에서 `/api/admin/...` 을 호출할 때 `X-Admin-Key` 에 `.env` 의 `ADMIN_KEY` 를 넣습니다.

@@ -44,6 +44,7 @@ def check_spam(table: str, author: str, text: str, interval: int):
 
 def verify_owner(row: dict, given: str, visitor: str):
     """비밀번호 확인. 10분 안에 5번 틀리면 차단한다."""
+    store.delete("password_failures", {"visitor_hash": visitor, "created_at": ("lt", ago(600)[1])})
     if store.count("password_failures", {"visitor_hash": visitor, "created_at": ago(600)}) >= 5:
         raise ApiError(429, "LOCKED", "비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 시도해 주세요.")
     if not security.check_password(given, row["password_hash"]):

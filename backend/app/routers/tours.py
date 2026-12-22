@@ -20,7 +20,7 @@ def list_tours(
     q: str = "",
     ids: str | None = None,
     page: int = Query(1, ge=1),
-    size: int = Query(100, ge=1, le=100),
+    size: int = Query(24, ge=1, le=2000),
 ):
     wanted = None if ids is None else set(ids.split(","))
     items = tour_data.search(region, type, q, wanted)
@@ -30,6 +30,8 @@ def list_tours(
 
 @router.get("/{contentid}")
 def get_tour(contentid: str):
+    must_find(contentid)
+    tour_data.refresh(contentid)
     tour = must_find(contentid)
     return {
         **tour,

@@ -4,10 +4,11 @@ import json
 import math
 import re
 import time
+from datetime import date
 from pathlib import Path
 
 from app import config
-from app.db import store
+from app.services import tour_sync
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 
@@ -34,6 +35,7 @@ def load(name: str):
 
 
 TOUR_FIELDS = ("contentid", "contenttypeid", "areacode", "title", "addr1", "tel", "mapx", "mapy", "overview")
+MAX_PHOTOS = 20
 
 # DB 컬럼 이름 -> 응답 필드 이름
 COLUMNS = {
@@ -46,7 +48,12 @@ COLUMNS = {
 
 
 def basic(t: dict) -> dict:
-    return {**{key: clean(t.get(key)) for key in TOUR_FIELDS}, "firstimage": https(t.get("firstimage"))}
+    return {
+        **{key: clean(t.get(key)) for key in TOUR_FIELDS},
+        "firstimage": https(t.get("firstimage")),
+        # 저작권 유형 Type3 사진은 자르면 안 되므로 화면이 알아야 한다.
+        "cpyrhtDivCd": t.get("cpyrht_div_cd") or t.get("cpyrhtDivCd") or "",
+    }
 
 
 def from_files() -> tuple[list[dict], dict]:
@@ -64,11 +71,20 @@ def data() -> tuple[list[dict], dict]:
             _cache = (0, from_files())
         return _cache[1]
     if _cache is None or time.monotonic() - _cache[0] > 60:
-        rows = store.select("tours", order=[("contentid", False)])
-        tours = [basic(r) for r in rows]
+        rows = tour_sync.select_all()
+        tours = sorted((basic(r) for r in rows), key=lambda t: (not t["firstimage"], t["title"]))
         details = {r["contentid"]: {name: r[col] for col, name in COLUMNS.items() if r[col] is not None} for r in rows}
+        for r in rows:
+            details[r["contentid"]]["source"] = "tourapi" if r.get("detail_synced_at") else "pending"
         _cache = (time.monotonic(), (tours, details))
     return _cache[1]
+
+
+def refresh(contentid: str):
+    """상세를 볼 때 TourAPI 에서 새로 가져왔으면 저장해 둔 목록을 버린다."""
+    global _cache
+    if tour_sync.refresh_detail(contentid):
+        _cache = None
 
 
 def all_tours() -> list[dict]:
@@ -98,6 +114,7 @@ def search(region: str, type_: str, q: str, ids: set[str] | None) -> list[dict]:
 def detail(contentid: str) -> dict:
     raw = dict(raw_detail(contentid))
     images = raw.pop("images", [])
+    source = raw.pop("source", "sample")
     intro = raw.pop("intro", {})
     info = raw.pop("info", [])
     pet = raw.pop("pet", None)
@@ -108,8 +125,10 @@ def detail(contentid: str) -> dict:
         **clean_all(raw),
         "homepage": homepage.group() if homepage else "",
         "images": [
-            {"imgname": clean(i.get("imgname")), "originimgurl": https(i.get("originimgurl"))} for i in images
+            {"imgname": clean(i.get("imgname")), "originimgurl": https(i.get("originimgurl"))}
+            for i in images[:MAX_PHOTOS]
         ],
+        "source": source,
         "intro": clean_all(intro),
         "info": [clean_all(i) for i in info],
         "pet": clean_all(pet),
@@ -131,7 +150,7 @@ def nearby(tour: dict, radius_km: float = 20) -> list[dict]:
         for t in all_tours()
         if t["contentid"] != tour["contentid"] and t["mapx"] and t["mapy"]
     ]
-    return sorted((t for t in found if t["dist"] <= radius_km), key=lambda t: t["dist"])
+    return sorted((t for t in found if t["dist"] <= radius_km), key=lambda t: t["dist"])[:10]
 
 
 def festivals(areacode: str) -> list[dict]:
@@ -140,7 +159,9 @@ def festivals(areacode: str) -> list[dict]:
         if t["contenttypeid"] == "15" and t["areacode"] == areacode:
             intro = raw_detail(t["contentid"]).get("intro", {})
             found.append({**t, **{k: clean(intro.get(k)) for k in ("eventstartdate", "eventenddate")}})
-    return sorted(found, key=lambda t: t["eventstartdate"])
+    today = date.today().strftime("%Y%m%d")
+    upcoming = [t for t in found if t["eventenddate"] >= today]
+    return sorted(upcoming, key=lambda t: t["eventstartdate"])
 
 
 def related(tour: dict, count: int) -> list[dict]:

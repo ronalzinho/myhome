@@ -1,6 +1,6 @@
 """저장소. Supabase 설정이 있으면 Supabase(REST), 없으면 서버를 끄면 사라지는 메모리 저장소를 쓴다.
 
-where 값: 그대로면 같다, None 이면 비어 있음, ("gte", 값), ("in", [값, ...])
+where 값: 그대로면 같다, None 이면 비어 있음, ("gte", 값), ("lt", 값), ("in", [값, ...])
 order 값: [("컬럼", 내림차순 여부), ...]
 """
 
@@ -119,7 +119,7 @@ class MemoryStore:
                 if actual not in value[1]:
                     return False
             elif isinstance(value, tuple):
-                if actual is None or actual < value[1]:
+                if actual is None or (actual < value[1]) != (value[0] == "lt"):
                     return False
             elif actual != value:
                 return False

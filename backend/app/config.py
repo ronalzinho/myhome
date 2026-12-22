@@ -29,6 +29,11 @@ SUPABASE_URL = get("SUPABASE_URL").rstrip("/")
 SUPABASE_SECRET_KEY = get("SUPABASE_SECRET_KEY")
 USE_SUPABASE = bool(SUPABASE_URL and SUPABASE_SECRET_KEY)
 ADMIN_KEY = get("ADMIN_KEY")
+TOUR_API_KEY = get("TOUR_API_KEY")
+# 다른 주소의 화면이 서버를 부를 수 있게 허용할 곳. 쉼표로 여러 개.
+ALLOWED_ORIGINS = [
+    o.strip().rstrip("/") for o in get("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()
+]
 HASH_SALT = get("HASH_SALT") or secrets.token_hex(16)
 REVIEW_INTERVAL_SEC = int(get("REVIEW_INTERVAL_SEC", "30"))
 COMMENT_INTERVAL_SEC = int(get("COMMENT_INTERVAL_SEC", "10"))

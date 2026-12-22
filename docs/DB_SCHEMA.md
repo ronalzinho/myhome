@@ -1,6 +1,6 @@
 # [설계서] 데이터베이스 테이블 (Supabase / PostgreSQL)
 
-작성일: 2026-12-22 · 상태: 설계 초안 (DB에 아직 적용·실행하지 않음) · 기준: [BACKEND_PLAN.md](BACKEND_PLAN.md)
+작성일: 2026-12-22 · 상태: Supabase에 적용 완료 (`backend/sql/schema.sql`) · 기준: [BACKEND_PLAN.md](BACKEND_PLAN.md)
 
 ## 1. 전체 관계
 
@@ -112,7 +112,7 @@ PK는 (`review_id`, `visitor_hash`)라서 같은 사람이 두 번 누를 수 �
 - Supabase 대시보드(관리자 계정)에서는 직접 지울 수 있다. 다만 댓글·좋아요·신고가 달린 글은 외래 키 때문에 바로 지워지지 않는다.
 - 좋아요 취소(`review_likes`)와 오래된 `password_failures`는 지금처럼 실제로 지운다.
 
-## 3. 생성 SQL (`backend/sql/schema.sql` 초안)
+## 3. 생성 SQL (`backend/sql/schema.sql`)
 
 ```sql
 create table tours (
