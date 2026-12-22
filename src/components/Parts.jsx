@@ -79,6 +79,20 @@ export function TourCard({ tour }) {
   )
 }
 
+export function Loading() {
+  return <p className="muted" role="status">불러오는 중이에요…</p>
+}
+
+export function LoadError({ error, onRetry }) {
+  return (
+    <EmptyState title="정보를 불러오지 못했어요" text={error.message}>
+      <button type="button" className="btn-teal" onClick={onRetry}>
+        다시 시도
+      </button>
+    </EmptyState>
+  )
+}
+
 export function EmptyState({ title, text, children }) {
   return (
     <div className="empty">

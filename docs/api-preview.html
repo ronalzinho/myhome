@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TourAPI(KorService2) 미리보기 · 주말여행</title>
+<style>
+:root{--ink:#12263a;--mist:#eef2ee;--teal:#1e6b68;--gold:#e8a91e;--red:#b9382f;--mute:#44505a;--chip:#dde7e1}
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans KR','Malgun Gothic',sans-serif;background:var(--mist);color:var(--ink);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:28px 20px}
+header h1{margin:0 0 6px;font-size:28px}
+header p{margin:0;opacity:.85}
+nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:2px solid var(--ink);display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav a{white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:700;padding:6px 12px;border-radius:16px}
+nav a:hover{background:var(--chip)}
+main{max-width:1060px;margin:0 auto;padding:8px 16px 60px}
+section{scroll-margin-top:60px;margin-top:28px}
+h2{font-size:22px;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 8px}
+.box{background:#fff;border-radius:12px;padding:16px}
+.warn{border-left:6px solid var(--red)}
+.tip{border-left:6px solid var(--gold)}
+code{font-family:Consolas,monospace;background:var(--chip);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#0d1c2b;color:#e6eef5;border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 Consolas,monospace}
+pre code{background:none;padding:0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--chip);vertical-align:top}
+th{white-space:nowrap}
+td:first-child{font-family:Consolas,monospace;white-space:nowrap}
+details{background:#fff;border-radius:12px;margin-bottom:8px}
+summary{cursor:pointer;padding:12px 16px;font-weight:700}
+summary code{margin-right:8px}
+details>div{padding:0 16px 14px}
+.tag{font-size:12px;font-weight:700;background:var(--gold);border-radius:10px;padding:1px 8px;margin-left:6px}
+.req{color:var(--red);font-weight:700}
+.old{color:#8a939b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:700}
+input,select{width:100%;min-height:40px;border:2px solid var(--ink);border-radius:8px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+button{min-height:40px;border:0;border-radius:20px;padding:0 18px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>한국관광공사 국문 관광정보 서비스_GW · API 미리보기</h1>
+  <p>KorService2 · REST(GET) · JSON/XML · 무료 · 개발계정 트래픽 1,000 · 2026-12-22 공공데이터포털 명세 기준</p>
+</header>
+<nav>
+  <a href="#start">시작 전</a><a href="#basic">기본 구조</a><a href="#flow">호출 흐름</a><a href="#try">호출 URL 만들기</a><a href="#ops">오퍼레이션</a><a href="#project">프로젝트 적용</a><a href="#key">키 보호</a><a href="#error">에러 코드</a>
+</nav>
+<main>
+
+<section id="start">
+  <div class="box warn">
+    <h2>먼저 할 일: 활용신청</h2>
+    <p>2026-12-22 확인 시점에 이 계정의 활용신청은 <b>0건</b>이라 아직 호출할 수 없어요.</p>
+    <ol>
+      <li><a href="https://www.data.go.kr/data/15101578/openapi.do" target="_blank" rel="noreferrer">API 상세 페이지</a>에서 <b>활용신청</b> (개발단계는 자동승인)</li>
+      <li>마이페이지에서 인증키(서비스키) 확인. 키는 채팅·코드·커밋에 붙여 넣지 말고 <code>.env.local</code>에만 저장</li>
+    </ol>
+  </div>
+</section>
+
+<section id="basic">
+  <h2>기본 구조</h2>
+  <div class="box">
+    <p>Base URL <code>https://apis.data.go.kr/B551011/KorService2</code><br>호출 형태 <code>{Base URL}/{오퍼레이션}?serviceKey=…&amp;MobileOS=WEB&amp;MobileApp=myhome&amp;_type=json&amp;…</code></p>
+    <div class="scroll"><table>
+      <tr><th>공통 파라미터</th><th>필수</th><th>설명</th></tr>
+      <tr><td>serviceKey</td><td class="req">필수</td><td>공공데이터포털 인증키</td></tr>
+      <tr><td>MobileOS</td><td class="req">필수</td><td>IOS, AND, WEB, ETC → 웹은 <code>WEB</code></td></tr>
+      <tr><td>MobileApp</td><td class="req">필수</td><td>서비스 이름 (예: myhome)</td></tr>
+      <tr><td>_type</td><td>선택</td><td><code>json</code>. 빼면 XML</td></tr>
+      <tr><td>numOfRows / pageNo</td><td>선택</td><td>페이지당 개수 / 페이지 번호</td></tr>
+      <tr><td>arrange</td><td>선택</td><td>A 제목, C 수정일, D 생성일, E 거리(위치기반). 대표이미지 있는 것만: O, Q, R, S</td></tr>
+      <tr><td>contentTypeId</td><td>선택</td><td>12 관광지, 14 문화시설, 15 축제공연행사, 25 여행코스, 28 레포츠, 32 숙박, 38 쇼핑, 39 음식점</td></tr>
+    </table></div>
+    <h3>응답 모양 (JSON 예시 · 값은 설명용으로 만든 것)</h3>
+<pre><code>{
+  "response": {
+    "header": { "resultCode": "0000", "resultMsg": "OK" },
+    "body": {
+      "items": { "item": [
+        { "contentid": "000000", "contenttypeid": "12", "title": "예시 관광지",
+          "addr1": "서울특별시 종로구 …", "tel": "",
+          "mapx": "126.9770", "mapy": "37.5796",
+          "firstimage": "http://…", "firstimage2": "http://…",
+          "lDongRegnCd": "11", "lDongSignguCd": "110", "cpyrhtDivCd": "Type3" }
+      ] },
+      "numOfRows": 10, "pageNo": 1, "totalCount": 1
+    }
+  }
+}</code></pre>
+    <p class="old">명세에는 header/body만 있어요. 바깥의 <code>response</code> 감싸기, 성공 코드 <code>0000</code>, 결과가 없을 때 <code>items</code>가 빈 글자 <code>""</code>로 오는 동작은 기존에 알려진 방식이라 키 발급 후 실제 호출로 확인해야 해요.</p>
+  </div>
+</section>
+
+<section id="flow">
+  <h2>호출 흐름</h2>
+  <div class="box">
+    <ol>
+      <li><b>코드 받기</b>: <code>ldongCode2</code>(지역), <code>lclsSystmCode2</code>(분류). 자주 안 바뀌니 한 번 받아 상수로 두면 돼요.</li>
+      <li><b>목록</b>: <code>areaBasedList2</code>(지역·분류), <code>searchKeyword2</code>(검색), <code>searchFestival2</code>(행사), <code>locationBasedList2</code>(내 주변)</li>
+      <li><b>상세</b>: 목록의 <code>contentid</code>로 <code>detailCommon2</code>(개요·홈페이지) + <code>detailIntro2</code>(이용시간·주차, contentTypeId 필요) + <code>detailImage2</code>(추가 사진)</li>
+    </ol>
+  </div>
+</section>
+
+<section id="try">
+  <h2>호출 URL 만들기</h2>
+  <div class="box">
+    <p>값을 바꾸면 URL이 만들어져요. 이 페이지는 <b>키를 입력받지도, 호출하지도 않아요</b>. 키 자리는 <code>{SERVICE_KEY}</code>로 남아요.</p>
+    <label for="op">오퍼레이션</label><select id="op"></select>
+    <div class="grid" id="fields" style="margin-top:10px"></div>
+    <pre><code id="url"></code></pre>
+    <button id="copy" type="button">URL 복사</button> <span id="copied" role="status"></span>
+    <h3>JavaScript 호출 예시</h3>
+<pre><code id="js"></code></pre>
+  </div>
+</section>
+
+<section id="ops">
+  <h2>오퍼레이션 18개</h2>
+  <p><span class="tag" style="margin:0">주요</span> 이 프로젝트에 바로 쓸 것. <span class="req">*</span> 필수. 회색은 삭제 예정(쓰지 마세요).</p>
+  <div id="list"></div>
+</section>
+
+<section id="project">
+  <h2>지금 프로젝트에 붙일 때 달라지는 점</h2>
+  <div class="box tip">
+    <div class="scroll"><table>
+      <tr><th>지금 (샘플)</th><th>실제 API</th></tr>
+      <tr><td>areacode (1, 6, 32, 39)</td><td><code>areaCode</code>/<code>areacode</code>는 삭제 예정. <code>lDongRegnCd</code> 사용: 서울 11, 부산 26, 경기 41, 경북 47, 제주 50, 강원 51, 전북 52 (법정동 표준코드 기준, <code>ldongCode2</code>로 확인)</td></tr>
+      <tr><td>overview가 목록에 있음</td><td>목록에는 <b>없고</b> <code>detailCommon2</code>에만 있음 → 소개글까지 검색하는 기능은 그대로 못 써요</td></tr>
+      <tr><td>전체 목록을 브라우저에서 거름</td><td>서버에 지역·분류(<code>contentTypeId</code>)·<code>keyword</code>를 넘기고 페이지 단위로 받기</td></tr>
+      <tr><td>찜: contentid 저장 후 목록에서 찾기</td><td>찜한 ID마다 <code>detailCommon2</code> 호출. 샘플의 가짜 ID로 찜한 것은 사라져요</td></tr>
+      <tr><td>tel, firstimage</td><td>빈 값이 흔함. 지금의 <code>normalizeTour</code>(http→https, 태그 제거)는 그대로 유용</td></tr>
+    </table></div>
+    <p>트래픽이 1,000이라 목록 응답은 캐시하는 편이 좋아요. 사진은 <code>cpyrhtDivCd</code>를 확인하세요: Type1 출처표시, Type3 출처표시+<b>변경 금지</b>(자르기·보정 주의).</p>
+  </div>
+</section>
+
+<section id="key">
+  <h2>서비스 키 보호</h2>
+  <div class="box">
+    <p><code>VITE_</code>로 시작하는 환경변수는 빌드된 JS에 그대로 박혀 누구나 볼 수 있어요. 브라우저에서 API를 직접 부르지 말고 <b>중간 서버(Cloudflare)</b>가 키를 붙이게 하세요.</p>
+<pre><code>// .env.local  (*.local 은 .gitignore에 이미 있음)
+TOUR_API_KEY=발급받은_디코딩_키
+
+// Cloudflare Pages Function 예시: functions/api/tour/areaBasedList2.js
+// 배포 키는 Cloudflare의 Secret(TOUR_API_KEY)에 저장
+export async function onRequest({ request, env }) {
+  const input = new URL(request.url).searchParams
+  const url = new URL('https://apis.data.go.kr/B551011/KorService2/areaBasedList2')
+  for (const k of ['contentTypeId', 'lDongRegnCd', 'pageNo', 'numOfRows'])
+    if (input.get(k)) url.searchParams.set(k, input.get(k))
+  url.searchParams.set('serviceKey', env.TOUR_API_KEY)
+  url.searchParams.set('MobileOS', 'WEB')
+  url.searchParams.set('MobileApp', 'myhome')
+  url.searchParams.set('_type', 'json')
+  const res = await fetch(url)
+  return new Response(res.body, { status: res.status,
+    headers: { 'content-type': res.headers.get('content-type') ?? 'text/plain' } })
+}</code></pre>
+    <p>포털은 인코딩·디코딩 키를 함께 줄 수 있어요. <code>URLSearchParams</code>로 넣을 때는 <b>디코딩 키</b>를 써야 두 번 인코딩되지 않아요. 개발 서버(<code>npm run dev</code>)에서는 위 Function이 돌지 않으므로 Vite proxy나 <code>wrangler pages dev</code>가 필요해요.</p>
+  </div>
+</section>
+
+<section id="error">
+  <h2>에러 코드 (포털 안내)</h2>
+  <div class="box"><div class="scroll"><table id="errors"><tr><th>에러 메시지</th><th>확인할 것</th></tr></table></div>
+  <p class="old">에러는 <code>_type=json</code>이어도 XML이나 글자로 올 수 있으니, 코드에서는 <code>res.json()</code> 실패도 처리하세요 (실제 호출로 확인 필요).</p></div>
+</section>
+</main>
+
+<script>
+const SPEC = {"locationBasedList2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["arrange",0,"(A=제목순,C=수정일순, D=생성일순, E=거리순) 대표이미지가 반드시 있는 정렬 (O=제목순, Q=수정일순, R=생성일순,S=거리순)"],["mapX",1,"GPS X좌표(WGS84 경도좌표)"],["mapY",1,"GPS Y좌표(WGS84 위도좌표)"],["radius",1,"거리반경(단위:m) , Max값 20000m=20Km"],["contentTypeId",0,"관광타입(12:관광지, 14:문화시설, 15:축제공연행사, 25:여행코스, 28:레포츠, 32:숙박, 38:쇼핑, 39:음식점) ID"],["modifiedtime",0,"수정일(형식 :YYYYMMDD)"],["serviceKey",1,"인증키(서비스키)"],["lDongRegnCd",0,"법정동 시도 코드(법정동코드조회 참고)"],["lDongSignguCd",0,"법정동 시군구 코드(법정동코드조회 참고, lDongRegnCd 필수입력)"],["lclsSystm1",0,"분류체계 1Deth(분류체계코드조회 참고)"],["lclsSystm2",0,"분류체계 2Deth(분류체계코드조회 참고, lclsSystm1 필수입력)"],["lclsSystm3",0,"분류체계 3Deth(분류체계코드조회 참고, lclsSystm1/lclsSystm2 필수입력)"],["areaCode",0,"미사용항목(삭제예정-법정동 시도 코드로 대체)"],["sigunguCode",0,"미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1",0,"미사용항목(삭제예정-분류체계 1Deth대체)"],["cat2",0,"미사용항목(삭제예정-분류체계 2Deth대체)"],["cat3",0,"미사용항목(삭제예정-분류체계 3Deth대체)"]],"body":["pageNo","totalCount","items","numOfRows"],"f":[["zipcode","우편번호"],["lclsSystm3","분류체계 3Deth"],["contentid","콘텐츠ID"],["addr2","상세주소"],["firstimage2","대표이미지(썸네일)"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["addr1","주소"],["contenttypeid","콘텐츠타입ID"],["createdtime","등록일"],["dist","거리"],["firstimage","대표이미지(원본)"],["areacode","미사용항목(삭제예정-법정동 시도 코드로 대체)"],["mapx","GPS X좌표"],["mapy","GPS Y좌표"],["mlevel","Map Level"],["modifiedtime","수정일"],["sigungucode","미사용항목(삭제예정-법정동 시군구 코드 대체)"],["tel","전화번호"],["title","제목"],["cat1","미사용항목(삭제예정-분류체계 1Deth대체)"],["cat2","미사용항목(삭제예정-분류체계 2Deth대체)"],["cat3","미사용항목(삭제예정-분류체계 3Deth대체)"],["lDongRegnCd","법정동 시도 코드"],["lDongSignguCd","법정동 시군구 코드"],["lclsSystm1","분류체계 1Deth"],["lclsSystm2","분류체계 2Deth"]]},"searchKeyword2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["arrange",0,"정렬구분 (A=제목순, C=수정일순, D=생성일순) 대표이미지가반드시있는정렬(O=제목순, Q=수정일순, R=생성일순)"],["keyword",1,"검색요청할키워드 : (국문=인코딩필요)"],["serviceKey",1,"인증키(서비스키)"],["areaCode",0,"미사용항목(삭제예정-법정동 시도코드 대체)"],["sigunguCode",0,"미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1",0,"미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2",0,"미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3",0,"미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["lDongRegnCd",0,"법정동 시도코드(법정동코드조회 참고)"],["lDongSignguCd",0,"법정동 시군구코드(법정동코드조회 참고, lDongRegnCd 필수입력)"],["lclsSystm1",0,"분류체계 1Deth(분류체계코드조회 참고)"],["lclsSystm2",0,"분류체계 2Deth(분류체계코드조회 참고, lclsSystm1 필수입력)"],["lclsSystm3",0,"분류체계 3Deth(분류체계코드조회 참고, lclsSystm1/lclsSystm2 필수입력)"]],"body":["totalCount","items","numOfRows","pageNo"],"f":[["lDongRegnCd","법정동 시도코드"],["lDongSignguCd","법정동 시군구코드"],["lclsSystm1","분류체계 1Deth"],["lclsSystm2","분류체계 2Deth"],["lclsSystm3","분류체계 3Deth"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["firstimage","대표이미지(원본)"],["sigungucode","미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1","미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2","미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3","미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["contentid","콘텐츠ID"],["tel","전화번호"],["title","제목"],["addr1","주소"],["areacode","미사용항목(삭제예정-법정동 시도코드 대체)"],["mapy","GPS Y좌표"],["mlevel","Map Level"],["modifiedtime","수정일"],["firstimage2","대표이미지(썸네일)"],["mapx","GPS X좌표"],["contenttypeid","콘텐츠타입ID"],["addr2","상세주소"],["createdtime","등록일"],["zipcode","우편번호"]]},"searchFestival2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["arrange",0,"정렬구분 (A=제목순, C=수정일순, D=생성일순) 대표이미지가반드시있는정렬(O=제목순, Q=수정일순, R=생성일순)"],["eventStartDate",1,"행사시작일(형식 :YYYYMMDD)"],["serviceKey",1,"인증키(서비스키)"],["eventEndDate",0,"행사종료일(형식 :YYYYMMDD)"],["areaCode",0,"미사용항목(삭제예정-법정동 시도코드 대체)"],["sigunguCode",0,"미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1",0,"미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2",0,"미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3",0,"미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["lDongRegnCd",0,"법정동 시도코드(법정동코드조회 참고)"],["lDongSignguCd",0,"법정동 시군구코드(법정동코드조회 참고, lDongRegnCd 필수입력)"],["lclsSystm1",0,"분류체계 1Deth(분류체계코드조회 참고)"],["lclsSystm2",0,"분류체계 2Deth(분류체계코드조회 참고, lclsSystm1 필수입력)"],["lclsSystm3",0,"분류체계 3Deth(분류체계코드조회 참고, lclsSystm1/lclsSystm2 필수입력)"],["modifiedtime",0,"수정일(형식 :YYYYMMDD)"]],"body":["items","numOfRows","pageNo","totalCount"],"f":[["festivaltype","진행형태(상시,온라인,격년제)"],["lDongRegnCd","법정동 시도코드"],["lDongSignguCd","법정동 시군구코드"],["lclsSystm1","분류체계 1Deth"],["progresstype","축제형태(취소,행사연기)"],["lclsSystm2","분류체계 2Deth"],["lclsSystm3","분류체계 3Deth"],["tel","전화번호"],["title","제목"],["addr1","주소"],["addr2","상세주소"],["areacode","미사용항목(삭제예정-법정동 시도코드 대체)"],["cat1","미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2","미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3","미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["contentid","콘텐츠ID"],["contenttypeid","콘텐츠타입ID"],["createdtime","등록일"],["eventstartdate","행사시작일(형식 : YYYYMMDD)"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["eventenddate","행사종료일(형식 : YYYYMMDD)"],["firstimage","대표이미지(원본)"],["firstimage2","대표이미지(썸네일)"],["mapx","GPS X좌표"],["mapy","GPS Y좌표"],["mlevel","Map Level"],["modifiedtime","수정일"],["sigungucode","미사용항목(삭제예정-법정동 시군구 코드 대체)"],["zipcode","우편번호"]]},"searchStay2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["arrange",0,"정렬구분 (A=제목순, C=수정일순, D=생성일순) 대표이미지가반드시있는정렬(O=제목순, Q=수정일순, R=생성일순)"],["serviceKey",1,"인증키(서비스키)"],["areaCode",0,"미사용항목(삭제예정-법정동 시도코드 대체)"],["sigunguCode",0,"미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1",0,"미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2",0,"미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3",0,"미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["lDongRegnCd",1,"법정동 시도코드(법정동코드조회 참고)"],["lDongSignguCd",0,"법정동 시군구코드(법정동코드조회 참고, lDongRegnCd 필수입력)"],["lclsSystm1",0,"분류체계 1Deth(분류체계코드조회 참고)"],["lclsSystm2",0,"분류체계 2Deth(분류체계코드조회 참고, lclsSystm1 필수입력)"],["lclsSystm3",0,"분류체계 3Deth(분류체계코드조회 참고, lclsSystm1/lclsSystm2 필수입력)"],["modifiedtime",0,"수정일(형식 :YYYYMMDD)"]],"body":["totalCount","items","numOfRows","pageNo"],"f":[["lclsSystm3","분류체계 3Deth"],["addr1","주소"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["mapy","GPS Y좌표"],["mlevel","Map Level"],["modifiedtime","수정일"],["sigungucode","미사용항목(삭제예정-법정동 시군구 코드 대체)"],["tel","전화번호"],["title","제목"],["contentid","콘텐츠ID"],["contenttypeid","콘텐츠타입ID"],["createdtime","등록일"],["firstimage","대표이미지(원본)"],["firstimage2","대표이미지(썸네일)"],["mapx","GPS X좌표"],["addr2","상세주소"],["areacode","미사용항목(삭제예정-법정동 시도코드 대체)"],["cat1","미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2","미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3","미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["zipcode","우편번호"],["lDongRegnCd","법정동 시도코드"],["lDongSignguCd","법정동 시군구코드"],["lclsSystm1","분류체계 1Deth"],["lclsSystm2","분류체계 2Deth"]]},"detailCommon2":{"p":[["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["contentId",1,"콘텐츠ID"],["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["serviceKey",1,"인증키(서비스키)"]],"body":["numOfRows","items","pageNo","totalCount"],"f":[["lclsSystm3","분류체계 3Deth"],["overview","개요"],["contentid","콘텐츠ID"],["sigungucode","미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1","미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2","미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3","미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["addr1","주소"],["addr2","상세주소"],["zipcode","우편번호"],["mapx","GPS X좌표"],["mapy","GPS Y좌표"],["mlevel","Map Level"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["contenttypeid","콘텐츠타입ID"],["createdtime","등록일"],["homepage","홈페이지주소"],["modifiedtime","수정일"],["tel","전화번호"],["telname","전화번호명"],["title","콘텐츠명(제목)"],["firstimage","대표이미지(원본)"],["firstimage2","대표이미지(썸네일)"],["areacode","미사용항목(삭제예정-법정동 시도코드 대체)"],["lDongRegnCd","법정동 시도코드"],["lDongSignguCd","법정동 시군구코드"],["lclsSystm1","분류체계 1Deth"],["lclsSystm2","분류체계 2Deth"]]},"detailIntro2":{"p":[["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["contentId",1,"콘텐츠ID"],["contentTypeId",1,"관광타입(12:관광지, 14:문화시설, 15:축제공연행사, 25:여행코스, 28:레포츠, 32:숙박, 38:쇼핑, 39:음식점) ID"],["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["serviceKey",1,"인증키(서비스키)"]],"body":["pageNo","numOfRows","totalCount","items"],"f":[["chkpetculture","문화시설(14) : 애완동물동반가능정보"],["eventhomepage","행사공연축제(15) : 행사홈페이지"],["eventplace","행사공연축제(15) : 행사장소"],["parkingleports","레포츠(28) : 주차시설"],["reservation","레포츠(28) : 예약안내"],["restdateleports","레포츠(28) : 쉬는날"],["eventstartdate","행사공연축제(15) : 행사시작일"],["festivalgrade","행사공연축제(15) : 축제등급"],["karaoke","숙박(32) : 노래방여부"],["discountinfofood","음식점(39) : 할인정보"],["firstmenu","음식점(39) : 대표메뉴"],["infocenterfood","음식점(39) : 문의및안내"],["kidsfacility","음식점(39) : 어린이놀이방여부"],["opendatefood","음식점(39) : 개업일"],["opentimefood","음식점(39) : 영업시간"],["packing","음식점(39) : 포장가능"],["parkingfood","음식점(39) : 주차시설"],["reservationfood","음식점(39) : 예약안내"],["chkcreditcardculture","문화시설(14) : 신용카드가능정보"],["scaleleports","레포츠(28) : 규모"],["usefeeleports","레포츠(28) : 입장료"],["discountinfofestival","행사공연축제(15) : 할인정보"],["chkcreditcardfood","음식점(39) : 신용카드가능정보"],["eventenddate","행사공연축제(15) : 행사종료일"],["playtime","행사공연축제(15) : 공연시간"],["chkbabycarriageculture","문화시설(14) : 유모차대여정보"],["roomcount","숙박(32) : 객실수"],["reservationlodging","숙박(32) : 예약안내"],["reservationurl","숙박(32) : 예약안내홈페이지"],["roomtype","숙박(32) : 객실유형"],["scalelodging","숙박(32) : 규모"],["subfacility","숙박(32) : 부대시설 (기타)"],["barbecue","숙박(32) : 바비큐장여부"],["beauty","숙박(32) : 뷰티시설정보"],["beverage","숙박(32) : 식음료장여부"],["bicycle","숙박(32) : 자전거대여여부"],["campfire","숙박(32) : 캠프파이어여부"],["fitness","숙박(32) : 휘트니스센터여부"],["placeinfo","행사공연축제(15) : 행사장위치안내"],["parkinglodging","숙박(32) : 주차시설"],["pickup","숙박(32) : 픽업서비스"],["publicbath","숙박(32) : 공용샤워실여부"],["opendate","관광지(12) : 개장일"],["parking","관광지(12) : 주차시설"],["restdate","관광지(12) : 쉬는날"],["usetimeleports","레포츠(28) : 이용시간"],["foodplace","숙박(32) : 식음료장"],["infocenterlodging","숙박(32) : 문의및안내"],["restdatefood","음식점(39) : 쉬는날"],["scalefood","음식점(39) : 규모"],["seat","음식점(39) : 좌석수"],["smoking","음식점(39) : 금연/흡연여부"],["treatmenu","음식점(39) : 취급메뉴"],["lcnsno","음식점(39) : 인허가번호"],["contentid","기본정보 : 콘텐츠ID"],["contenttypeid","기본정보 : 콘텐츠타입ID"],["accomcount","관광지(12) : 수용인원"],["chkbabycarriage","관광지(12) : 유모차대여정보"],["chkcreditcard","관광지(12) : 신용카드가능정보"],["chkpet","관광지(12) : 애완동물동반가능정보"],["expagerange","관광지(12) : 체험가능연령"],["expguide","관광지(12) : 체험안내"],["heritage1","관광지(12) : 세계문화유산유무"],["heritage2","관광지(12) : 세계자연유산유무"],["heritage3","관광지(12) : 세계기록유산유무"],["infocenter","관광지(12) : 문의및안내"],["taketime","여행코스(25) : 코스총소요시간"],["theme","여행코스(25) : 코스테마"],["accomcountleports","레포츠(28) : 수용인원"],["chkbabycarriageleports","레포츠(28) : 유모차대여정보"],["chkcreditcardleports","레포츠(28) : 신용카드가능정보"],["chkpetleports","레포츠(28) : 애완동물동반가능정보"],["expagerangeleports","레포츠(28) : 체험가능연령"],["infocenterleports","레포츠(28) : 문의및안내"],["openperiod","레포츠(28) : 개장기간"],["parkingfeeleports","레포츠(28) : 주차요금"],["program","행사공연축제(15) : 행사프로그램"],["spendtimefestival","행사공연축제(15) : 관람소요시간"],["sponsor1","행사공연축제(15) : 주최자정보"],["sponsor1tel","행사공연축제(15) : 주최자연락처"],["discountinfo","문화시설(14) : 할인정보"],["infocenterculture","문화시설(14) : 문의및안내"],["parkingculture","문화시설(14) : 주차시설"],["parkingfee","문화시설(14) : 주차요금"],["restdateculture","문화시설(14) : 쉬는날"],["usefee","문화시설(14) : 이용요금"],["usetimeculture","문화시설(14) : 이용시간"],["scale","문화시설(14) : 규모"],["spendtime","문화시설(14) : 관람소요시간"],["agelimit","행사공연축제(15) : 관람가능연령"],["bookingplace","행사공연축제(15) : 예매처"],["useseason","관광지(12) : 이용시기"],["usetime","관광지(12) : 이용시간"],["accomcountculture","문화시설(14) : 수용인원"],["sponsor2","행사공연축제(15) : 주관사정보"],["sponsor2tel","행사공연축제(15) : 주관사연락처"],["subevent","행사공연축제(15) : 부대행사"],["usetimefestival","행사공연축제(15) : 이용요금"],["distance","여행코스(25) : 코스총거리"],["infocentertourcourse","여행코스(25) : 문의및안내"],["schedule","여행코스(25) : 코스일정"],["publicpc","숙박(32) : 공용 PC실여부"],["sauna","숙박(32) : 사우나실여부"],["seminar","숙박(32) : 세미나실여부"],["sports","숙박(32) : 스포츠시설여부"],["refundregulation","숙박(32) : 환불규정"],["chkbabycarriageshopping","쇼핑(38) : 유모차대여정보"],["chkcreditcardshopping","쇼핑(38) : 신용카드가능정보"],["chkpetshopping","쇼핑(38) : 애완동물동반가능정보"],["culturecenter","쇼핑(38) : 문화센터바로가기"],["fairday","쇼핑(38) : 장서는날"],["infocentershopping","쇼핑(38) : 문의및안내"],["opendateshopping","쇼핑(38) : 개장일"],["opentime","쇼핑(38) : 영업시간"],["parkingshopping","쇼핑(38) : 주차시설"],["restdateshopping","쇼핑(38) : 쉬는날"],["restroom","쇼핑(38) : 화장실설명"],["saleitem","쇼핑(38) : 판매품목"],["saleitemcost","쇼핑(38) : 판매품목별가격"],["scaleshopping","쇼핑(38) : 규모"],["shopguide","쇼핑(38) : 매장안내"],["checkintime","숙박(32) : 입실시간"],["checkouttime","숙박(32) : 퇴실시간"],["chkcooking","숙박(32) : 객실내취사여부"],["accomcountlodging","숙박(32) : 수용가능인원"]]},"detailInfo2":{"p":[["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["contentId",1,"콘텐츠ID"],["contentTypeId",1,"관광타입(12:관광지, 14:문화시설, 15:축제공연행사, 28:레포츠, 32:숙박, 38:쇼핑, 39:음식점) ID"],["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["serviceKey",1,"인증키(서비스키)"]],"body":["numOfRows","pageNo","totalCount","items"],"f":[["roomoffseasonminfee1","숙박(32) : 비수기주중최소"],["roomimg4","숙박(32) : 객실사진4"],["roomtoiletries","숙박(32) : 세면도구여부"],["roomsofa","숙박(32) : 소파여부"],["roomcook","숙박(32) : 취사용품여부"],["roomtable","숙박(32) : 테이블여부"],["roomimg5alt","숙박(32) : 객실사진5 설명"],["contentid","기본정보 : 콘텐츠ID"],["contenttypeid","기본정보 : 콘텐츠타입ID"],["fldgubun","숙박/여행코스제외타입 : 일련번호"],["infoname","숙박/여행코스제외타입 : 제목"],["infotext","숙박/여행코스제외타입 : 내용"],["serialnum","숙박/여행코스제외타입 : 반복일련번호"],["subcontentid","여행코스(25) : 하위콘텐츠ID"],["subdetailalt","여행코스(25) : 코스이미지설명"],["subdetailimg","여행코스(25) : 코스이미지"],["subdetailoverview","여행코스(25) : 코스개요"],["subname","여행코스(25) : 코스명"],["subnum","여행코스(25) : 반복일련번호"],["roomcode","숙박(32) : 객실코드"],["roomtitle","숙박(32) : 객실명칭"],["roomsize1","숙박(32) : 객실크기(평)"],["roomcount","숙박(32) : 객실수"],["roombasecount","숙박(32) : 기준인원"],["roommaxcount","숙박(32) : 최대인원"],["roomoffseasonminfee2","숙박(32) : 비수기주말최소"],["roompeakseasonminfee1","숙박(32) : 성수기주중최소"],["roompeakseasonminfee2","숙박(32) : 성수기주말최소"],["roomintro","숙박(32) : 객실소개"],["roombathfacility","숙박(32) : 목욕시설여부"],["roombath","숙박(32) : 욕조여부"],["roomhometheater","숙박(32) : 홈시어터여부"],["roomaircondition","숙박(32) : 에어컨여부"],["roomtv","숙박(32) : TV 여부"],["roompc","숙박(32) : PC 여부"],["roomcable","숙박(32) : 케이블설치여부"],["roominternet","숙박(32) : 인터넷여부"],["roomrefrigerator","숙박(32) : 냉장고여부"],["roomimg5","숙박(32) : 객실사진5"],["roomimg3","숙박(32) : 객실사진3"],["roomimg4alt","숙박(32) : 객실사진4 설명"],["roomimg3alt","숙박(32) : 객실사진3 설명"],["roomhairdryer","숙박(32) : 드라이기여부"],["roomsize2","숙박(32) : 객실크기(평방미터)"],["roomimg2alt","숙박(32) : 객실사진2 설명"],["roomimg1","숙박(32) : 객실사진1"],["roomimg1alt","숙박(32) : 객실사진1 설명"],["roomimg2","숙박(32) : 객실사진2"],["cpyrhtDivCd1","숙박(32) : 객실사진 1 저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["cpyrhtDivCd2","숙박(32) : 객실사진 2 저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["cpyrhtDivCd3","숙박(32) : 객실사진 3 저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["cpyrhtDivCd4","숙박(32) : 객실사진 4 저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["cpyrhtDivCd5","숙박(32) : 객실사진 5 저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"]]},"detailImage2":{"p":[["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["contentId",1,"콘텐츠ID"],["imageYN",0,"이미지조회1 : Y=콘텐츠이미지조회 N=”음식점”타입의음식메뉴이미지"],["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["serviceKey",1,"인증키(서비스키)"]],"body":["numOfRows","pageNo","totalCount","items"],"f":[["smallimageurl","썸네일이미지"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["contentid","기본정보 : 콘텐츠ID"],["imgname","이미지명"],["originimgurl","원본이미지"],["serialnum","이미지일련번호"]]},"areaBasedSyncList2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["serviceKey",1,"인증키(서비스키)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["showflag",0,"컨텐츠표출여부(1=표출, 0=비표출)"],["arrange",0,"정렬 구분 (A=제목순, C=수정일순, D=생성일순) 대표이미지가 반드시 있는 정렬 (O=제목순, Q=수정일순, R=생성일순)"],["contentTypeId",0,"관광타입(12:관광지, 14:문화시설, 15:축제공연행사, 25:여행코스, 28:레포츠, 32:숙박, 38:쇼핑, 39:음식점) ID"],["areaCode",0,"미사용항목(삭제예정-법정동 시도코드 대체)"],["sigunguCode",0,"미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1",0,"미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2",0,"미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3",0,"미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["lDongRegnCd",0,"법정동 시도코드(법정동코드조회 참고)"],["lDongSignguCd",0,"법정동 시군구코드(법정동코드조회 참고, lDongRegnCd 필수입력)"],["lclsSystm1",0,"분류체계 1Deth(분류체계코드조회 참고)"],["lclsSystm2",0,"분류체계 2Deth(분류체계코드조회 참고, lclsSystm1 필수입력)"],["lclsSystm3",0,"분류체계 3Deth(분류체계코드조회 참고, lclsSystm1/lclsSystm2 필수입력)"],["modifiedtime",0,"수정일(형식 :YYYYMMDD)"],["oldContentid",0,"이전 컨텐츠 ID ( DB 저장 동기화시 이전 KEY 값으로 조회 용도 )"]],"body":["pageNo","totalCount","items","numOfRows"],"f":[["oldContentid","이전 컨텐츠 ID ( DB 저장 동기화시 이전 KEY 값으로 조회 용도 )"],["lclsSystm3","분류체계 3Deth"],["mapx","GPS X좌표(WGS84 경도좌표) 응답"],["mapy","GPS Y좌표(WGS84 위도좌표) 응답"],["mlevel","Map Level 응답"],["modifiedtime","콘텐츠수정일"],["showflag","표출여부(0:비표출,1:표출)"],["sigungucode","미사용항목(삭제예정-법정동 시군구 코드 대체)"],["tel","전화번호"],["title","콘텐츠제목"],["addr1","주소(예, 서울중구다동)를응답"],["addr2","상세주소"],["areacode","미사용항목(삭제예정-법정동 시도코드 대체)"],["cat1","미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2","미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3","미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["contentid","콘텐츠ID"],["contenttypeid","관광타입(관광지, 숙박등) ID"],["createdtime","콘텐츠최초등록일"],["cpyrhtDivCd","필수요청파라메터가없음(NO_MANDATORY_REQUEST_PARAMETERS_ERROR)"],["firstimage","원본대표이미지 (약 500*333 size) URL 응답"],["firstimage2","썸네일대표이미지 (약 150*100 size) URL 응답"],["zipcode","우편번호"],["lDongRegnCd","법정동 시도코드"],["lDongSignguCd","법정동 시군구코드"],["lclsSystm1","분류체계 1Deth"],["lclsSystm2","분류체계 2Deth"]]},"areaCode2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["areaCode",0,"지역코드"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["serviceKey",1,"인증키(서비스키)"]],"body":["items","numOfRows","pageNo","totalCount"],"f":[["code","코드 : 지역코드또는시군구코드"],["name","코드명 : 지역명또는시군구명"],["rnum","일련번호"]]},"detailPetTour2":{"p":[["serviceKey",1,"공공데이터포털에서 받은 인증키"],["pageNo",0,"페이지번호"],["numOfRows",0,"한 페이지 결과 수"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명"],["contentId",0,"콘텐츠ID(옵션,미기입시 전체목록조회)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"]],"body":["totalCount","items","numOfRows","pageNo"],"f":[["contentid","콘텐츠ID"],["acmpyPsblCpam","동반가능동물"],["relaRntlPrdlst","관련 렌탈 품목"],["acmpyNeedMtr","동반시 필요사항"],["relaFrnshPrdlst","관련 비치 품목"],["etcAcmpyInfo","기타 동반정보"],["relaPurcPrdlst","관련 구매 품목"],["relaAcdntRiskMtr","관련 사고 대비사항"],["acmpyTypeCd","동반유형코드(동반구분)"],["relaPosesFclty","관련 구비 시설"]]},"categoryCode2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["contentTypeId",0,"관광타입(12:관광지, 14:문화시설, 15:축제공연행사, 25:여행코스, 28:레포츠, 32:숙박, 38:쇼핑, 39:음식점) ID"],["cat1",0,"대분류코드"],["cat2",0,"중분류코드"],["cat3",0,"소분류코드"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["serviceKey",1,"인증키(서비스키)"]],"body":["totalCount","items","numOfRows","pageNo"],"f":[["name","코드명 : 대,중,소분류코드명"],["rnum","일련번호"],["code","코드 : 대,중,소분류코드"]]},"areaBasedList2":{"p":[["numOfRows",0,"한페이지결과수"],["pageNo",0,"페이지번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은XML)"],["arrange",0,"정렬구분 (A=제목순, C=수정일순, D=생성일순) 대표이미지가반드시있는정렬(O=제목순, Q=수정일순, R=생성일순)"],["contentTypeId",0,"관광타입(12:관광지, 14:문화시설, 15:축제공연행사, 25:여행코스, 28:레포츠, 32:숙박, 38:쇼핑, 39:음식점) ID"],["areaCode",0,"미사용항목(삭제예정-법정동 시도코드 대체)"],["sigunguCode",0,"미사용항목(삭제예정-법정동 시군구 코드 대체)"],["cat1",0,"미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["cat2",0,"미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3",0,"미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["modifiedtime",0,"수정일(형식 :YYYYMMDD)"],["serviceKey",1,"인증키(서비스키)"],["lDongRegnCd",0,"법정동 시도 코드(법정동코드조회 참고)"],["lDongSignguCd",0,"법정동 시군구 코드(법정동코드조회 참고, lDongRegnCd 필수입력)"],["lclsSystm1",0,"분류체계 1Deth(분류체계코드조회 참고)"],["lclsSystm2",0,"분류체계 2Deth(분류체계코드조회 참고, lclsSystm1 필수입력)"],["lclsSystm3",0,"분류체계 3Deth(분류체계코드조회 참고, lclsSystm1/lclsSystm2 필수입력)"]],"body":["totalCount","items","numOfRows","pageNo"],"f":[["lclsSystm3","분류체계 3Deth"],["firstimage","대표이미지(원본)"],["firstimage2","대표이미지(썸네일)"],["mapx","GPS X좌표"],["mapy","GPS Y좌표"],["mlevel","Map Level"],["addr2","상세주소"],["areacode","미사용항목(삭제예정-법정동 시도코드 대체)"],["modifiedtime","수정일"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지)"],["cat1","미사용항목(삭제예정-분류체계 1Deth 코드로 대체)"],["sigungucode","미사용항목(삭제예정-법정동 시군구 코드 대체)"],["tel","전화번호"],["title","제목"],["addr1","주소"],["cat2","미사용항목(삭제예정-분류체계 2Deth 코드로 대체)"],["cat3","미사용항목(삭제예정-분류체계 3Deth 코드로 대체)"],["contentid","콘텐츠ID"],["contenttypeid","콘텐츠타입ID"],["createdtime","등록일"],["zipcode","우편번호"],["lDongRegnCd","법정동 시도 코드"],["lDongSignguCd","법정동 시군구 코드"],["lclsSystm1","분류체계 1Deth"],["lclsSystm2","분류체계 2Deth"]]},"ldongCode2":{"p":[["serviceKey",1,"공공데이터포털에서 받은 인증키"],["numOfRows",0,"한 페이지 결과 수"],["pageNo",0,"페이지 번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은 XML)"],["lDongRegnCd",0,"법정동 시도코드 ( lDongRegnCd 해당되는 법정동 시군구코드 조회 , 입력이 없을시 전체 시도목록 호출 )"],["lDongListYn",0,"법정동 목록조회 여부(N:코드조회 , Y:전체목록조회)"]],"body":["items","numOfRows","pageNo","totalCount"],"f":[["lDongSignguNm","법정동 시군구명 (lDongListYn : Y일때 표출)"],["name","법정동 : 시도명, 시군구명 (lDongListYn : N일때 표출)"],["rnum","일련번호"],["code","법정동 : 시도코드, 시군구코드 (lDongListYn : N일때 표출)"],["lDongRegnCd","법정동 시도코드 (lDongListYn : Y일때 표출)"],["lDongRegnNm","법정동 시도명 (lDongListYn : Y일때 표출)"],["lDongSignguCd","법정동 시군구코드 (lDongListYn : Y일때 표출)"]]},"lclsSystmCode2":{"p":[["serviceKey",1,"공공데이터포털에서 받은 인증키"],["numOfRows",0,"한 페이지 결과 수"],["pageNo",0,"페이지 번호"],["MobileOS",1,"OS 구분 : IOS (아이폰), AND (안드로이드), WEB (웹), ETC(기타)"],["MobileApp",1,"서비스명(어플명)"],["_type",0,"응답메세지 형식 : REST방식의 URL호출 시 json값 추가(디폴트 응답메세지 형식은 XML)"],["lclsSystm1",0,"분류체계 1Depth 코드"],["lclsSystm2",0,"분류체계 2Depth 코드(lclsSystm1 필수)"],["lclsSystm3",0,"분류체계 3Depth 코드(lclsSystm1,lclsSystm2 필수)"],["lclsSystmListYn",0,"분류체계 목록조회 여부(N:코드조회 , Y:전체목록조회)"]],"body":["items","numOfRows","pageNo","totalCount"],"f":[["lclsSystm3Nm","분류체계 소분류명(lclsSystmListYn : Y 일때 표출)"],["name","코드:1Depth,2Depth,3Depth 코드명(lclsSystmListYn : N 일때 표출)"],["rnum","일련번호"],["code","코드:1Depth,2Depth,3Depth 코드(lclsSystmListYn : N 일때 표출)"],["lclsSystm1Cd","분류체계 대분류코드(lclsSystmListYn : Y 일때 표출)"],["lclsSystm1Nm","분류체계 대분류명(lclsSystmListYn : Y 일때 표출)"],["lclsSystm2Cd","분류체계 중분류코드(lclsSystmListYn : Y 일때 표출)"],["lclsSystm2Nm","분류체계 중분류명(lclsSystmListYn : Y 일때 표출)"],["lclsSystm3Cd","분류체계 소분류코드(lclsSystmListYn : Y 일때 표출)"]]},"barrierFreeList2":{"p":[["numOfRows",0,"한 페이지 결과 수"],["pageNo",0,"현재 페이지 번호"],["MobileOS",1,"IOS (아이폰), AND (안드로이드), WIN (윈도우폰), ETC"],["MobileApp",1,"서비스명=어플명"],["serviceKey",1,"공공데이터포털에서 발급받은 인증키"],["_type",0,"REST 방식의 URL 호출 시 json값 추가(디폴트 응답 메시지 형식은 XML)"],["arrange",0,"정렬 구분 (A=제목순, C=수정일순, D=생성일순)"],["contentTypeId",0,"관광타입 ID (12:관광지, 14:문화시설, 15:축제공연행사, 25:여행코스, 28:레포츠, 32:숙박, 38:쇼핑, 39:음식점)"],["modifiedtime",0,"콘텐츠 수정일(형식:YYYYMMDD)"],["lDongRegnCd",0,"법정동 시도코드"],["lDongSignguCd",0,"법정동 시군구코드(lDongRegnCd 필수)"],["lclsSystm1",0,"분류체계 1Depth 코드"],["lclsSystm2",0,"분류체계 2Depth 코드(lclsSystm1 필수)"],["lclsSystm3",0,"분류체계 3Depth 코드(lclsSystm1 , lclsSystm2 필수)"],["isAccessibleTourism",0,"열린관광지 선정 여부 (1=선정 (열린관광지 지정 완료), 0=미선정 (일반 관광지 / 미지정))"]],"body":["numOfRows","pageNo","totalCount","items"],"f":[["addr1","주소"],["addr2","상세주소"],["contentid","콘텐츠ID"],["contenttypeid","관광타입 ID"],["createdtime","콘텐츠 최초 등록일"],["firstimage","대표이미지(원본)"],["firstimage2","대표이미지(썸네일)"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지), Type6:제1유형+AI, Type8:제3유형+AI)"],["mapx","GPS X좌표(WGS84 경도좌표)"],["mapy","GPS Y좌표(WGS84 위도좌표)"],["mlevel","Map Level"],["modifiedtime","콘텐츠 수정일"],["infocenter","문의 및 안내"],["title","콘텐츠명(제목)"],["zipcode","우편번호"],["lDongRegnCd","법정동 시도코드"],["lDongSignguCd","법정동 시군구코드"],["lclsSystm1","분류체계 1Depth 코드"],["lclsSystm2","분류체계 2Depth 코드"],["lclsSystm3","분류체계 3Depth 코드"],["isAccessibleTourism","열린관광지 선정 여부 (1=선정 (열린관광지 지정 완료), 0=미선정 (일반 관광지 / 미지정))"]]},"barrierFreeDetail2":{"p":[["numOfRows",0,"한 페이지 결과 수"],["pageNo",0,"현재 페이지 번호"],["MobileOS",1,"IOS (아이폰), AND (안드로이드), WIN (윈도우폰), ETC"],["MobileApp",1,"서비스명=어플명"],["serviceKey",1,"공공데이터포털에서 발급받은 인증키"],["_type",0,"REST 방식의 URL 호출 시 json값 추가(디폴트 응답 메시지 형식은 XML)"],["contentId",1,"콘텐츠ID"]],"body":["numOfRows","pageNo","totalCount","items"],"f":[["contentid","콘텐츠ID"],["isAccessibleTourism","열린관광지 선정 여부 (1=선정 (열린관광지 지정 완료), 0=미선정 (일반 관광지 / 미지정))"],["parking","장애인 주차구역 유무 (1=있음, 0=없음)"],["parkingLocation","주차 위치"],["parkingCount","주차 개수"],["publicTransport","대중교통 유무 (1=있음, 0=없음)"],["publicTransportRoute","대중교통 경로"],["route","접근로 유무 (1=있음, 0=없음)"],["routeAccessRoute","접근 경로"],["routeSlope","접근로 경사로 기울기"],["wheelchair","휠체어 대여 유무 (1=있음, 0=없음)"],["wheelchairLocation","휠체어 대여 위치"],["wheelchairType","휠체어 유형"],["wheelchairCount","휠체어 대수"],["exit","출입통로 유무 (1=있음, 0=없음)"],["exitType","출입구 유형"],["exitThreshold","출입구 단차"],["exitDoorWidth","출입문 유효폭"],["exitSlope","출입구 경사로 기울기"],["elevator","엘리베이터 유무 (1=있음, 0=없음)"],["restroom","장애인 화장실 유무 (1=있음, 0=없음)"],["restroomLocation","장애인 화장실 위치"],["restroomActivitySpace","대변기 활동 공간"],["restroomDoorWidth","화장실 출입문 유효폭"],["restroomThreshold","화장실 단차"],["restroomGrabBar","대변기 손잡이"],["restroomSinkClearance","세면대 하단 여유"],["restroomEmergencyBell","비상벨 위치"],["auditorium","장애인 관람석 유무 (1=있음, 0=없음)"],["room","장애인 객실 유무 (1=있음, 0=없음)"],["roomTableClearance","테이블 하단 여유"],["roomBedHeight","객실 침대 높이"],["innerMovement","내부 이동 유무 (1=있음, 0=없음)"],["innerMovementPassageWidth","복도(통로) 유효폭"],["innerMovementTurningRadius","휠체어 회전 반경"],["handicapEtc","지체장애 기타 유무 (1=있음, 0=없음)"],["handicapEtcInfo","지체장애 기타 지원 정보"],["audioGuide","오디오가이드 유무 (1=있음, 0=없음)"],["audioGuideType","오디오가이드 유형"],["bigPrint","큰활자 홍보물 유무 (1=있음, 0=없음)"],["bigPrintReceiptLocation","큰활자 홍보물 수령 장소"],["braillePromotion","점자 홍보물 유무 (1=있음, 0=없음)"],["braillePromotionReceiptLocation","점자 홍보물 수령 장소"],["blindHandicapEtc","시각장애 기타 유무 (1=있음, 0=없음)"],["blindHandicapEtcInfo","시각장애 기타 지원 정보"],["hearingHandicapEtc","청각장애 기타 유무 (1=있음, 0=없음)"],["hearingHandicapEtcInfo","청각장애 기타 지원 정보"],["stroller","유모차 대여 유무 (1=있음, 0=없음)"],["strollerRentalLocation","유모차 대여 장소"],["strollerCount","유모차 대수"],["lactationRoom","수유실 유무 (1=있음, 0=없음)"],["babySpareChair","유아용 보조의자 유무 (1=있음, 0=없음)"],["infantsFamilyEtc","영유아가족 기타 유무 (1=있음, 0=없음)"],["infantsFamilyEtcInfo","영유아가족 기타 내용"]]},"barrierFreeImage2":{"p":[["numOfRows",0,"한 페이지 결과 수"],["pageNo",0,"현재 페이지 번호"],["MobileOS",1,"IOS (아이폰), AND (안드로이드), WIN (윈도우폰), ETC"],["MobileApp",1,"서비스명=어플명"],["serviceKey",1,"공공데이터포털에서 발급받은 인증키"],["_type",0,"REST 방식의 URL 호출 시 json값 추가(디폴트 응답 메시지 형식은 XML)"],["contentId",1,"콘텐츠ID"]],"body":["numOfRows","pageNo","totalCount","items"],"f":[["contentid","콘텐츠ID"],["originimgurl","원본이미지"],["imgname","이미지명"],["smallimageurl","썸네일이미지"],["cpyrhtDivCd","저작권 유형 (Type1:제1유형(출처표시-권장), Type3:제3유형(제1유형+변경금지), Type6:제1유형+AI, Type8:제3유형+AI)"],["serialnum","이미지일련번호"]]}};
+const BASE = 'https://apis.data.go.kr/B551011/KorService2';
+const TITLES = {areaBasedList2:'지역기반 관광정보',searchKeyword2:'키워드 검색',detailCommon2:'공통정보(상세)',detailIntro2:'소개정보(타입별 상세)',detailImage2:'이미지',ldongCode2:'법정동 코드',lclsSystmCode2:'분류체계 코드',searchFestival2:'행사 정보',locationBasedList2:'위치기반(내 주변)',searchStay2:'숙박 정보',detailInfo2:'반복정보',areaBasedSyncList2:'동기화 목록',areaCode2:'지역코드(구)',categoryCode2:'서비스분류코드(구)',detailPetTour2:'반려동물 동반',barrierFreeList2:'무장애 목록',barrierFreeDetail2:'무장애 상세',barrierFreeImage2:'무장애 이미지'};
+const MAIN = ['areaBasedList2','searchKeyword2','detailCommon2','detailIntro2','detailImage2','ldongCode2','lclsSystmCode2','searchFestival2','locationBasedList2'];
+const ORDER = [...MAIN, ...Object.keys(SPEC).filter(k => !MAIN.includes(k))];
+const EXAMPLE = {numOfRows:'10',pageNo:'1',arrange:'A',contentTypeId:'12',lDongRegnCd:'11',keyword:'경복궁',mapX:'126.9770',mapY:'37.5796',radius:'1000',eventStartDate:'20261201',contentId:'126508',imageYN:'Y',lDongListYn:'N',lclsSystmListYn:'N'};
+const TRY = {areaBasedList2:['lDongRegnCd','contentTypeId','arrange','numOfRows','pageNo'],searchKeyword2:['keyword','lDongRegnCd','contentTypeId','numOfRows','pageNo'],detailCommon2:['contentId'],detailIntro2:['contentId','contentTypeId'],detailImage2:['contentId','imageYN'],ldongCode2:['lDongRegnCd','lDongListYn'],lclsSystmCode2:['lclsSystmListYn'],searchFestival2:['eventStartDate','lDongRegnCd','numOfRows'],locationBasedList2:['mapX','mapY','radius','contentTypeId','numOfRows']};
+
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+const isOld = d => d.includes('삭제예정');
+function table(head, rows) {
+  const wrap = el('div', null, 'scroll'), t = el('table'), h = el('tr');
+  head.forEach(x => h.append(el('th', x))); t.append(h);
+  rows.forEach(r => { const tr = el('tr', null, r.cls); r.cells.forEach(c => tr.append(el('td', c))); t.append(tr); });
+  wrap.append(t); return wrap;
+}
+
+for (const name of ORDER) {
+  const op = SPEC[name], d = el('details'), s = el('summary'), body = el('div');
+  d.id = 'op-' + name;
+  s.append(el('code', 'GET /' + name), TITLES[name]);
+  if (MAIN.includes(name)) s.append(el('span', '주요', 'tag'));
+  body.append(el('h3', '요청 파라미터'), table(['이름', '필수', '설명'],
+    op.p.map(([n, req, desc]) => ({ cells: [n, req ? '*' : '', desc], cls: isOld(desc) ? 'old' : req ? 'req' : '' }))));
+  body.append(el('h3', `응답 필드 body.items.item (${op.f.length}개)`), table(['필드', '설명'],
+    op.f.map(([n, desc]) => ({ cells: [n, desc], cls: isOld(desc) ? 'old' : '' }))));
+  if (name === 'areaBasedSyncList2') body.append(el('p', '※ 포털 명세의 cpyrhtDivCd 설명은 에러 문구가 잘못 들어가 있어요. 다른 오퍼레이션처럼 저작권 유형으로 보면 돼요.', 'old'));
+  d.append(s, body); document.getElementById('list').append(d);
+}
+
+const sel = document.getElementById('op'), fields = document.getElementById('fields');
+MAIN.forEach(n => sel.add(new Option(`${n} · ${TITLES[n]}`, n)));
+function renderFields() {
+  fields.replaceChildren();
+  const req = new Set(SPEC[sel.value].p.filter(p => p[1]).map(p => p[0]));
+  for (const n of TRY[sel.value]) {
+    const l = el('label', n + (req.has(n) ? ' *' : '')), i = el('input');
+    i.name = n; i.value = (sel.value === 'ldongCode2' && n === 'lDongRegnCd') ? '' : EXAMPLE[n] ?? '';
+    i.addEventListener('input', build); l.append(i); fields.append(l);
+  }
+  build();
+}
+function build() {
+  const q = new URLSearchParams({ MobileOS: 'WEB', MobileApp: 'myhome', _type: 'json' });
+  fields.querySelectorAll('input').forEach(i => { if (i.value.trim()) q.set(i.name, i.value.trim()); });
+  document.getElementById('url').textContent = `${BASE}/${sel.value}?serviceKey={SERVICE_KEY}&${q}`;
+  const params = [...q].map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n');
+  document.getElementById('js').textContent =
+`// 서버(Function)에서 실행. 키는 환경변수에서만 읽어요.
+const params = new URLSearchParams({
+  serviceKey: env.TOUR_API_KEY,
+${params}
+})
+const res = await fetch(\`${BASE}/${sel.value}?\${params}\`)
+const data = await res.json()
+const { header, body } = data.response
+if (header.resultCode !== '0000') throw new Error(header.resultMsg)
+const items = body.items?.item ?? []`;
+}
+sel.addEventListener('change', renderFields);
+document.getElementById('copy').addEventListener('click', async () => {
+  const out = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(document.getElementById('url').textContent); out.textContent = '복사했어요'; }
+  catch { out.textContent = '복사하지 못했어요. 직접 선택해 주세요.'; }
+});
+renderFields();
+
+[['SERVICE_KEY_IS_NULL','요청에 serviceKey가 없음'],
+['SERVICE_KEY_IS_NOT_REGISTERED_ERROR','키가 정확한지, 활용신청이 완료됐는지'],
+['SERVICE_ACCESS_DENIED_ERROR','활용신청 여부와 승인·일시중지 상태'],
+['PERMISSION_DENIED','활용신청과 접근 권한'],
+['DEADLINE_HAS_EXPIRED_ERROR','키 사용 기한 만료, 연장 필요'],
+['INVALID_REQUEST_PARAMETER_ERROR','파라미터 이름·형식·허용값'],
+['NO_OPENAPI_SERVICE_ERROR','URL 오타, 폐기된 서비스'],
+['LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR','일일 호출량 초과'],
+['LIMITED_NUMBER_OF_SERVICE_REQUESTS_PER_SECOND_EXCEEDS_ERROR','초당 호출량 초과, 잠시 후 재시도'],
+['BLACKLIST_IP_ACCESS_ERROR','차단된 IP'],
+['HTTP_ERROR','요청 방식과 URL'],
+['SERVICETIMEOUT_ERROR','응답 시간 초과, 재시도'],
+['APPLICATION_ERROR','GW 내부 오류, 잠시 후 재시도']].forEach(([a, b]) => {
+  const tr = el('tr'); tr.append(el('td', a), el('td', b)); document.getElementById('errors').append(tr);
+});
+</script>
+</body>
+</html>

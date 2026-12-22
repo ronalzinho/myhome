@@ -1,0 +1,712 @@
+{
+  "126508": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "11",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "경복궁 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "경복궁 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "usetime": "09:00~18:00",
+      "useseason": "연중",
+      "restdate": "매주 화요일",
+      "parking": "주차 가능",
+      "infocenter": "02-3700-3900",
+      "chkcreditcard": "가능",
+      "chkbabycarriage": "대여 가능",
+      "chkpet": "불가",
+      "heritage1": "0",
+      "heritage2": "0",
+      "heritage3": "0",
+      "expguide": "해설 프로그램 운영",
+      "expagerange": "전 연령",
+      "opendate": ""
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": {
+      "acmpyTypeCd": "일부 구역 동반 가능",
+      "acmpyPsblCpam": "소형견",
+      "acmpyNeedMtr": "목줄, 배변봉투",
+      "etcAcmpyInfo": "실내는 동반 불가"
+    },
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "0",
+      "restroom": "1",
+      "lactationRoom": "0",
+      "stroller": "1"
+    }
+  },
+  "126509": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "11",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "국립중앙박물관 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "국립중앙박물관 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "usetimeculture": "10:00~18:00",
+      "restdateculture": "매주 월요일",
+      "usefee": "무료",
+      "discountinfo": "",
+      "parkingculture": "주차 가능",
+      "parkingfee": "2시간 3,000원",
+      "infocenterculture": "02-2077-9000",
+      "chkcreditcardculture": "가능",
+      "chkbabycarriageculture": "대여 가능",
+      "chkpetculture": "불가",
+      "spendtime": "약 2시간",
+      "accomcountculture": "500명",
+      "scale": "지상 3층"
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": null,
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "1",
+      "restroom": "1",
+      "lactationRoom": "1",
+      "stroller": "1"
+    }
+  },
+  "126510": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "11",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "광장시장 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "광장시장 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "opentimefood": "09:00~21:00",
+      "restdatefood": "연중무휴",
+      "firstmenu": "대표 메뉴 (예시)",
+      "treatmenu": "국수, 전, 분식",
+      "discountinfofood": "",
+      "parkingfood": "인근 공영주차장",
+      "infocenterfood": "02-2267-0291",
+      "chkcreditcardfood": "가능",
+      "packing": "가능",
+      "reservationfood": "예약 없이 방문",
+      "seat": "40석"
+    },
+    "info": [],
+    "pet": null,
+    "barrierFree": null
+  },
+  "126511": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "26",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "해운대해수욕장 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "해운대해수욕장 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "usetime": "09:00~18:00",
+      "useseason": "연중",
+      "restdate": "매주 화요일",
+      "parking": "주차 가능",
+      "infocenter": "",
+      "chkcreditcard": "가능",
+      "chkbabycarriage": "대여 가능",
+      "chkpet": "불가",
+      "heritage1": "0",
+      "heritage2": "0",
+      "heritage3": "0",
+      "expguide": "해설 프로그램 운영",
+      "expagerange": "전 연령",
+      "opendate": ""
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": {
+      "acmpyTypeCd": "일부 구역 동반 가능",
+      "acmpyPsblCpam": "소형견",
+      "acmpyNeedMtr": "목줄, 배변봉투",
+      "etcAcmpyInfo": "실내는 동반 불가"
+    },
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "0",
+      "restroom": "1",
+      "lactationRoom": "1",
+      "stroller": "1"
+    }
+  },
+  "126512": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "26",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "부산국제영화제 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "부산국제영화제 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "eventstartdate": "20271006",
+      "eventenddate": "20271015",
+      "playtime": "10:00~18:00",
+      "eventplace": "부산광역시 해운대구 수영강변대로 120",
+      "program": "체험 행사와 공연",
+      "agelimit": "전 연령",
+      "bookingplace": "현장 구매",
+      "usetimefestival": "입장 무료, 일부 체험 유료",
+      "discountinfofestival": "",
+      "sponsor1tel": "051-780-6000",
+      "sponsor2tel": ""
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": null,
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "0",
+      "restroom": "1",
+      "lactationRoom": "0",
+      "stroller": "1"
+    }
+  },
+  "126513": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "26",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "부산시립미술관 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "부산시립미술관 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "usetimeculture": "10:00~18:00",
+      "restdateculture": "매주 월요일",
+      "usefee": "무료",
+      "discountinfo": "",
+      "parkingculture": "주차 가능",
+      "parkingfee": "2시간 3,000원",
+      "infocenterculture": "051-740-4200",
+      "chkcreditcardculture": "가능",
+      "chkbabycarriageculture": "대여 가능",
+      "chkpetculture": "불가",
+      "spendtime": "약 2시간",
+      "accomcountculture": "500명",
+      "scale": "지상 3층"
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": null,
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "1",
+      "restroom": "1",
+      "lactationRoom": "1",
+      "stroller": "1"
+    }
+  },
+  "126514": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "51",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "강릉 오죽헌 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "강릉 오죽헌 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "usetimeculture": "10:00~18:00",
+      "restdateculture": "매주 월요일",
+      "usefee": "무료",
+      "discountinfo": "",
+      "parkingculture": "주차 가능",
+      "parkingfee": "2시간 3,000원",
+      "infocenterculture": "033-660-3301",
+      "chkcreditcardculture": "가능",
+      "chkbabycarriageculture": "대여 가능",
+      "chkpetculture": "불가",
+      "spendtime": "약 2시간",
+      "accomcountculture": "500명",
+      "scale": "지상 3층"
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": {
+      "acmpyTypeCd": "일부 구역 동반 가능",
+      "acmpyPsblCpam": "소형견",
+      "acmpyNeedMtr": "목줄, 배변봉투",
+      "etcAcmpyInfo": "실내는 동반 불가"
+    },
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "1",
+      "restroom": "1",
+      "lactationRoom": "0",
+      "stroller": "1"
+    }
+  },
+  "126515": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "51",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "화천산천어축제 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "화천산천어축제 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "eventstartdate": "20270109",
+      "eventenddate": "20270131",
+      "playtime": "10:00~18:00",
+      "eventplace": "강원특별자치도 화천군 화천읍",
+      "program": "체험 행사와 공연",
+      "agelimit": "전 연령",
+      "bookingplace": "현장 구매",
+      "usetimefestival": "입장 무료, 일부 체험 유료",
+      "discountinfofestival": "",
+      "sponsor1tel": "033-440-2575",
+      "sponsor2tel": ""
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": null,
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "0",
+      "restroom": "1",
+      "lactationRoom": "1",
+      "stroller": "1"
+    }
+  },
+  "126516": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "51",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "강릉 초당순두부마을 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "강릉 초당순두부마을 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "opentimefood": "09:00~21:00",
+      "restdatefood": "연중무휴",
+      "firstmenu": "대표 메뉴 (예시)",
+      "treatmenu": "국수, 전, 분식",
+      "discountinfofood": "",
+      "parkingfood": "인근 공영주차장",
+      "infocenterfood": "",
+      "chkcreditcardfood": "가능",
+      "packing": "가능",
+      "reservationfood": "예약 없이 방문",
+      "seat": "40석"
+    },
+    "info": [],
+    "pet": null,
+    "barrierFree": null
+  },
+  "126517": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "50",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "성산일출봉 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "성산일출봉 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "usetime": "09:00~18:00",
+      "useseason": "연중",
+      "restdate": "매주 화요일",
+      "parking": "주차 가능",
+      "infocenter": "064-783-0959",
+      "chkcreditcard": "가능",
+      "chkbabycarriage": "대여 가능",
+      "chkpet": "불가",
+      "heritage1": "0",
+      "heritage2": "0",
+      "heritage3": "0",
+      "expguide": "해설 프로그램 운영",
+      "expagerange": "전 연령",
+      "opendate": ""
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": {
+      "acmpyTypeCd": "일부 구역 동반 가능",
+      "acmpyPsblCpam": "소형견",
+      "acmpyNeedMtr": "목줄, 배변봉투",
+      "etcAcmpyInfo": "실내는 동반 불가"
+    },
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "0",
+      "restroom": "1",
+      "lactationRoom": "1",
+      "stroller": "1"
+    }
+  },
+  "126518": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "50",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "제주들불축제 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "제주들불축제 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "eventstartdate": "20270305",
+      "eventenddate": "20270307",
+      "playtime": "10:00~18:00",
+      "eventplace": "제주특별자치도 제주시 애월읍 봉성리",
+      "program": "체험 행사와 공연",
+      "agelimit": "전 연령",
+      "bookingplace": "현장 구매",
+      "usetimefestival": "입장 무료, 일부 체험 유료",
+      "discountinfofestival": "",
+      "sponsor1tel": "064-728-2751",
+      "sponsor2tel": ""
+    },
+    "info": [
+      {
+        "infoname": "화장실",
+        "infotext": "이용 가능"
+      },
+      {
+        "infoname": "관람 안내",
+        "infotext": "방문 전 운영 여부를 확인해 주세요."
+      }
+    ],
+    "pet": null,
+    "barrierFree": {
+      "parking": "1",
+      "parkingLocation": "정문 옆",
+      "publicTransport": "1",
+      "wheelchair": "1",
+      "wheelchairLocation": "안내소",
+      "elevator": "0",
+      "restroom": "1",
+      "lactationRoom": "0",
+      "stroller": "1"
+    }
+  },
+  "126519": {
+    "addr2": "",
+    "zipcode": "00000",
+    "firstimage2": "",
+    "cpyrhtDivCd": "Type1",
+    "lDongRegnCd": "50",
+    "lDongSignguCd": "000",
+    "lclsSystm1": "EX",
+    "lclsSystm2": "EX01",
+    "lclsSystm3": "EX010100",
+    "createdtime": "20260101000000",
+    "modifiedtime": "20261201000000",
+    "homepage": "https://example.com",
+    "images": [
+      {
+        "imgname": "제주 동문시장 사진 1",
+        "originimgurl": "",
+        "smallimageurl": ""
+      },
+      {
+        "imgname": "제주 동문시장 사진 2",
+        "originimgurl": "",
+        "smallimageurl": ""
+      }
+    ],
+    "intro": {
+      "opentimefood": "09:00~21:00",
+      "restdatefood": "연중무휴",
+      "firstmenu": "대표 메뉴 (예시)",
+      "treatmenu": "국수, 전, 분식",
+      "discountinfofood": "",
+      "parkingfood": "인근 공영주차장",
+      "infocenterfood": "064-752-3001",
+      "chkcreditcardfood": "가능",
+      "packing": "가능",
+      "reservationfood": "예약 없이 방문",
+      "seat": "40석"
+    },
+    "info": [],
+    "pet": null,
+    "barrierFree": null
+  }
+}
