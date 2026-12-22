@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { EmptyState, TourCard } from '../components/Parts'
-import { REGIONS, TYPES, filterTours } from '../data/tours'
+import { EmptyState, LoadError, Loading, TourCard } from '../components/Parts'
+import { REGIONS, TYPES } from '../data/tours'
+import { useApi } from '../hooks/useApi'
 import { useTitle } from '../hooks/useTitle'
 
 function Chips({ list, value, onPick }) {
@@ -45,7 +46,9 @@ export default function ExplorePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
 
-  const shown = filterTours({ region, type, q: text })
+  const query = new URLSearchParams({ region, type, q: params.get('q') ?? '' })
+  const { data, error, retry } = useApi(`/api/tours?${query}`)
+  const shown = data?.items ?? []
 
   const reset = () => {
     setText('')
@@ -99,9 +102,13 @@ export default function ExplorePage() {
       <main className="main">
         <div className="list-head">
           <h2 className="h2">주말 여행지</h2>
-          <div className="count" aria-live="polite">{shown.length}곳</div>
+          <div className="count" aria-live="polite">{data ? `${data.total}곳` : ''}</div>
         </div>
-        {shown.length > 0 ? (
+        {error ? (
+          <LoadError error={error} onRetry={retry} />
+        ) : !data ? (
+          <Loading />
+        ) : shown.length > 0 ? (
           <div className="grid">
             {shown.map((t) => (
               <TourCard key={t.contentid} tour={t} />

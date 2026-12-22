@@ -111,6 +111,28 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .btn-save.on { background: #fff; color: var(--ink); }
 .detail section .h2 { margin-bottom: 18px; }
 
+/* 상세: 추가 정보 */
+.sample-note { margin: 0; padding: 12px 16px; border-left: 4px solid var(--gold); background: #fff; font-size: 14px; color: var(--sub); line-height: 1.6; }
+.info-box { padding: 18px 20px; background: #fff; border-radius: 14px; overflow-wrap: anywhere; }
+.info-rows { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px 24px; font-size: 15px; line-height: 1.6; }
+.info-rows > div { display: grid; grid-template-columns: 108px 1fr; gap: 8px; }
+.info-rows dt { color: var(--mute); }
+.info-rows dd { margin: 0; }
+.info-empty { margin: 0; color: var(--mute); }
+.info-link { text-decoration: underline; }
+.info-more { margin-top: 14px; }
+.info-more summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; }
+.info-more summary::before { content: '+'; }
+.info-more[open] summary::before { content: '−'; }
+.info-list { margin: 0; padding: 0; list-style: none; }
+.info-list a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; min-height: 44px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.gallery figure { margin: 0; }
+.gallery-img { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--gray); }
+/* 저작권 Type3(변경 금지) 사진은 자르면 안 돼서 전체가 보이게 해요. */
+.gallery-img img { width: 100%; height: 100%; object-fit: contain; }
+.gallery figcaption { margin-top: 6px; font-size: 13px; color: var(--mute); }
+
 /* 모바일 하단 탭 */
 .tabbar { display: none; }
 

@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
-import { EmptyState, TourCard } from '../components/Parts'
+import { EmptyState, LoadError, Loading, TourCard } from '../components/Parts'
 import { useSaved } from '../context/useSaved'
-import { TOURS } from '../data/tours'
+import { useApi } from '../hooks/useApi'
 import { useTitle } from '../hooks/useTitle'
 
 export default function SavedPage() {
   useTitle('찜한 곳')
   const { saved } = useSaved()
-  const items = TOURS.filter((t) => saved.includes(t.contentid))
+  const { data, error, retry } = useApi(`/api/tours?ids=${encodeURIComponent(saved.join(','))}`)
+  const items = (data?.items ?? []).filter((t) => saved.includes(t.contentid))
 
   return (
     <main className="main">
@@ -15,7 +16,11 @@ export default function SavedPage() {
         <h1 className="h1">내가 찜한 여행지</h1>
         <div className="count">{items.length}곳</div>
       </div>
-      {items.length > 0 ? (
+      {error ? (
+        <LoadError error={error} onRetry={retry} />
+      ) : !data ? (
+        <Loading />
+      ) : items.length > 0 ? (
         <>
           <div className="grid">
             {items.map((t) => (

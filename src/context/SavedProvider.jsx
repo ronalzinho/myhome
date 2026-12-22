@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { findTour } from '../data/tours'
+import { useApi } from '../hooks/useApi'
 import { SavedContext } from './useSaved'
 
 const KEY = 'myhome.saved'
@@ -26,7 +26,13 @@ export function SavedProvider({ children }) {
   }, [])
 
   // 데이터에 없는 번호(예: 데이터가 바뀐 뒤 남은 옛 번호)는 개수에서 빼요.
-  const saved = useMemo(() => stored.filter((id) => findTour(id)), [stored])
+  // 서버에 확인하지 못하면 저장된 번호를 그대로 써요.
+  const { data, loading } = useApi(`/api/tours?ids=${encodeURIComponent(stored.join(','))}`)
+  const saved = useMemo(() => {
+    if (loading || !data) return stored
+    const known = new Set(data.items.map((t) => t.contentid))
+    return stored.filter((id) => known.has(id))
+  }, [stored, data, loading])
 
   const value = useMemo(() => ({ saved, toggle }), [saved, toggle])
   return <SavedContext.Provider value={value}>{children}</SavedContext.Provider>

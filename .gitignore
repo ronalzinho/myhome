@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 
 .claude/
+
+# Python 백엔드
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
