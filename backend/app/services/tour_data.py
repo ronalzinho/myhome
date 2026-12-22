@@ -1,9 +1,13 @@
-"""여행지 데이터. 지금은 backend/data 의 샘플 파일을 읽고, 나중에 Supabase 조회로 바꾼다."""
+"""여행지 데이터. Supabase 설정이 있으면 tours 테이블을, 없으면 backend/data 의 샘플 파일을 읽는다."""
 
 import json
 import math
 import re
+import time
 from pathlib import Path
+
+from app import config
+from app.db import store
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 
@@ -31,22 +35,59 @@ def load(name: str):
 
 TOUR_FIELDS = ("contentid", "contenttypeid", "areacode", "title", "addr1", "tel", "mapx", "mapy", "overview")
 
-TOURS = [
-    {**{key: clean(t.get(key)) for key in TOUR_FIELDS}, "firstimage": https(t.get("firstimage"))}
-    for t in load("mockTours.json")["items"]
-]
-DETAILS = load("mockDetails.json")
+# DB 컬럼 이름 -> 응답 필드 이름
+COLUMNS = {
+    "addr2": "addr2", "zipcode": "zipcode", "firstimage2": "firstimage2", "cpyrht_div_cd": "cpyrhtDivCd",
+    "homepage": "homepage", "ldong_regn_cd": "lDongRegnCd", "ldong_signgu_cd": "lDongSignguCd",
+    "lcls_systm1": "lclsSystm1", "lcls_systm2": "lclsSystm2", "lcls_systm3": "lclsSystm3",
+    "createdtime": "createdtime", "modifiedtime": "modifiedtime", "intro": "intro", "info": "info",
+    "images": "images", "pet": "pet", "barrier_free": "barrierFree",
+}
+
+
+def basic(t: dict) -> dict:
+    return {**{key: clean(t.get(key)) for key in TOUR_FIELDS}, "firstimage": https(t.get("firstimage"))}
+
+
+def from_files() -> tuple[list[dict], dict]:
+    return [basic(t) for t in load("mockTours.json")["items"]], load("mockDetails.json")
+
+
+_cache: tuple[float, tuple] | None = None
+
+
+def data() -> tuple[list[dict], dict]:
+    """(여행지 목록, contentid 별 상세). Supabase 는 60초 동안 다시 쓰지 않고 읽는다."""
+    global _cache
+    if not config.USE_SUPABASE:
+        if _cache is None:
+            _cache = (0, from_files())
+        return _cache[1]
+    if _cache is None or time.monotonic() - _cache[0] > 60:
+        rows = store.select("tours", order=[("contentid", False)])
+        tours = [basic(r) for r in rows]
+        details = {r["contentid"]: {name: r[col] for col, name in COLUMNS.items() if r[col] is not None} for r in rows}
+        _cache = (time.monotonic(), (tours, details))
+    return _cache[1]
+
+
+def all_tours() -> list[dict]:
+    return data()[0]
+
+
+def raw_detail(contentid: str) -> dict:
+    return data()[1].get(contentid, {})
 
 
 def find(contentid: str) -> dict | None:
-    return next((t for t in TOURS if t["contentid"] == contentid), None)
+    return next((t for t in all_tours() if t["contentid"] == contentid), None)
 
 
 def search(region: str, type_: str, q: str, ids: set[str] | None) -> list[dict]:
     word = q.strip().lower()
     return [
         t
-        for t in TOURS
+        for t in all_tours()
         if (not region or t["areacode"] == region)
         and (not type_ or t["contenttypeid"] == type_)
         and (ids is None or t["contentid"] in ids)
@@ -55,7 +96,7 @@ def search(region: str, type_: str, q: str, ids: set[str] | None) -> list[dict]:
 
 
 def detail(contentid: str) -> dict:
-    raw = dict(DETAILS.get(contentid, {}))
+    raw = dict(raw_detail(contentid))
     images = raw.pop("images", [])
     intro = raw.pop("intro", {})
     info = raw.pop("info", [])
@@ -87,7 +128,7 @@ def nearby(tour: dict, radius_km: float = 20) -> list[dict]:
         return []
     found = [
         {**t, "dist": round(distance_km(tour, t), 1)}
-        for t in TOURS
+        for t in all_tours()
         if t["contentid"] != tour["contentid"] and t["mapx"] and t["mapy"]
     ]
     return sorted((t for t in found if t["dist"] <= radius_km), key=lambda t: t["dist"])
@@ -95,16 +136,16 @@ def nearby(tour: dict, radius_km: float = 20) -> list[dict]:
 
 def festivals(areacode: str) -> list[dict]:
     found = []
-    for t in TOURS:
+    for t in all_tours():
         if t["contenttypeid"] == "15" and t["areacode"] == areacode:
-            intro = DETAILS.get(t["contentid"], {}).get("intro", {})
+            intro = raw_detail(t["contentid"]).get("intro", {})
             found.append({**t, **{k: clean(intro.get(k)) for k in ("eventstartdate", "eventenddate")}})
     return sorted(found, key=lambda t: t["eventstartdate"])
 
 
 def related(tour: dict, count: int) -> list[dict]:
     """같은 지역을 먼저, 모자라면 같은 분류로 채운다."""
-    others = [t for t in TOURS if t["contentid"] != tour["contentid"]]
+    others = [t for t in all_tours() if t["contentid"] != tour["contentid"]]
     same_area = [t for t in others if t["areacode"] == tour["areacode"]]
     same_type = [
         t for t in others if t["areacode"] != tour["areacode"] and t["contenttypeid"] == tour["contenttypeid"]

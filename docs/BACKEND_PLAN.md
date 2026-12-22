@@ -1,6 +1,6 @@
 # [기획서] 주말여행 백엔드 (FastAPI + Supabase)
 
-작성일: 2026-12-22 · 상태: 기획 (코드 작성 전)
+작성일: 2026-12-22 · 상태: 여행지·후기·댓글·신고·관리자 API와 화면 구현. Supabase 적용, TourAPI 동기화, 배포는 남음
 
 ## 1. 목표
 - 지금 프론트엔드의 샘플 데이터(`mockTours.json`)를 **FastAPI 백엔드 API**로 바꾼다.
@@ -46,7 +46,7 @@ React (Cloudflare) ──/api──> FastAPI ──> Supabase (tours, reviews, c
 | `overview` | 문자열 (없으면 `""`) | 상세, 검색 |
 
 ### 4.2 상세 화면의 추가 정보
-`GET /api/tours/{contentid}`는 4.1의 필드에 아래를 더해서 준다. 필드 이름은 TourAPI 그대로다. 프론트의 `src/components/DetailInfo.jsx`가 이 모양을 쓴다.
+`GET /api/tours/{contentid}`는 4.1의 필드에 아래를 더해서 준다. 필드 이름은 TourAPI 그대로다. 프론트의 `frontend/src/components/DetailInfo.jsx`가 이 모양을 쓴다.
 
 | 응답 필드 | 내용 | 가져오는 곳 |
 |---|---|---|
@@ -168,9 +168,8 @@ backend/
   app/
     main.py          # 앱, CORS, 라우터 연결
     config.py        # 환경변수
-    db.py            # Supabase 연결
+    db.py            # Supabase(REST) 연결, 설정이 없으면 임시 저장소
     routers/         # tours, reviews, comments, admin
-    schemas/         # 요청·응답 모양 (Pydantic)
     services/        # 비밀번호, 도배 방지, TourAPI
   scripts/           # seed_mock.py, sync_tours.py
   sql/schema.sql     # 테이블, 트리거, RLS
@@ -187,15 +186,15 @@ backend/
 | `HASH_SALT` | IP 해시 |
 | `ALLOWED_ORIGINS` | CORS 허용 주소 |
 
-- 지금 `.gitignore`에는 `.env`가 없으므로, 코드를 만들기 전에 추가한다.
+- `.env`는 `.gitignore`에 있다. 양식은 `backend/.env.example`.
 
 ## 9. 프론트에서 바꿀 것
-- 여행지 목록·상세·찜은 `/api/tours`를 호출한다 (완료. `src/hooks/useApi.js`)
+- 여행지 목록·상세·찜은 `/api/tours`를 호출한다 (완료. `frontend/src/hooks/useApi.js`)
 - 상세 API가 실제 데이터를 주면 `DetailInfo.jsx`의 예시 안내 문구를 지운다
-- 상세 추가 정보 화면(`src/components/DetailInfo.jsx`)은 샘플 데이터로 만들어 두었다
+- 상세 추가 정보 화면(`frontend/src/components/DetailInfo.jsx`)은 샘플 데이터로 만들어 두었다
 - 목록·상세·찜 화면의 불러오는 중 / 오류 상태 (완료)
-- 상세 화면: 후기·댓글 컴포넌트 추가
-- 개발 중에는 `vite.config.js`에서 `/api`를 `http://localhost:8000`으로 프록시 (완료)
+- 상세 화면의 후기·댓글 컴포넌트 (완료. `frontend/src/components/Reviews.jsx`)
+- 개발 중에는 `frontend/vite.config.js`에서 `/api`를 `http://localhost:8000`으로 프록시 (완료)
 
 ## 10. 개발 순서
 1. Supabase 프로젝트 생성, `schema.sql` 적용

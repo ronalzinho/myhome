@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-export async function getJson(url, signal) {
-  const res = await fetch(url, { signal })
+async function read(res) {
   const body = await res.json().catch(() => null)
   if (!res.ok || !body) {
     const error = new Error(body?.message ?? '서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.')
@@ -9,6 +8,16 @@ export async function getJson(url, signal) {
     throw error
   }
   return body
+}
+
+export async function getJson(url, signal) {
+  return read(await fetch(url, { signal }))
+}
+
+export async function sendJson(url, method, body) {
+  const init = { method }
+  if (body) Object.assign(init, { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  return read(await fetch(url, init))
 }
 
 // url이 바뀌면 다시 불러와요. 새 응답이 오기 전까지 data는 이전 값이고 loading이 true예요.
