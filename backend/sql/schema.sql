@@ -1,4 +1,4 @@
--- Supabase SQL Editor에서 한 번 실행합니다. 설명: docs/DB_SCHEMA.md
+-- Neon SQL Editor에서 한 번 실행합니다. 설명: docs/DB_SCHEMA.md
 create table tours (
   contentid          text primary key,
   contenttypeid      text not null check (contenttypeid in ('12','14','15','39')),
@@ -152,18 +152,4 @@ end $$;
 create trigger trg_report after insert on reports
 for each row execute function apply_report();
 
--- 접근 제한: RLS를 켜고 정책은 만들지 않는다. 백엔드(service_role)만 접근한다.
-alter table tours             enable row level security;
-alter table reviews           enable row level security;
-alter table comments          enable row level security;
-alter table review_likes      enable row level security;
-alter table reports           enable row level security;
-alter table password_failures enable row level security;
-
-revoke all on tours, reviews, comments, review_likes, reports, password_failures
-  from anon, authenticated;
-grant all on tours, reviews, comments, review_likes, reports, password_failures
-  to service_role;
-
--- 후기·댓글·신고는 백엔드에서도 지울 수 없게 한다.
-revoke delete, truncate on reviews, comments, reports from service_role;
+-- 접근: 브라우저는 DB 에 직접 붙지 않는다. 접속 주소(DATABASE_URL)를 가진 백엔드만 접근한다.

@@ -40,3 +40,6 @@ pylock.toml
 python_modules/
 .wrangler/
 .dev.vars*
+
+# DB 백업 (비밀번호 해시가 들어 있어 올리지 않음)
+backup/

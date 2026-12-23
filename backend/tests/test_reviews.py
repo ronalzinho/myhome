@@ -19,7 +19,7 @@ ADMIN = "test-admin-key"
 
 class Server:
     def __init__(self, port, interval):
-        env = {**os.environ, "SUPABASE_URL": "", "SUPABASE_SECRET_KEY": "", "ADMIN_KEY": ADMIN,
+        env = {**os.environ, "DATABASE_URL": "", "ADMIN_KEY": ADMIN,
                "REVIEW_INTERVAL_SEC": str(interval), "COMMENT_INTERVAL_SEC": "0"}
         self.base = f"http://127.0.0.1:{port}"
         self.process = subprocess.Popen(

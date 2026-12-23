@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BACKEND = HERE.parent
 sys.path[:0] = [str(HERE), str(BACKEND)]
-SECRETS = ("SUPABASE_URL", "SUPABASE_SECRET_KEY", "TOUR_API_KEY", "ADMIN_KEY", "HASH_SALT")
+SECRETS = ("DATABASE_URL", "TOUR_API_KEY", "ADMIN_KEY", "HASH_SALT")
 
 
 def main():

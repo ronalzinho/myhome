@@ -77,7 +77,7 @@ def replace_sample(contentid: str) -> bool:
 
 
 def select_all(where: dict | None = None, columns: str = "*") -> list[dict]:
-    """Supabase 는 한 번에 1000행까지만 주므로 나눠 읽는다."""
+    """Neon 는 한 번에 1000행까지만 주므로 나눠 읽는다."""
     rows: list[dict] = []
     while True:
         page = store.select("tours", where, [("contentid", False)], 1000, len(rows), columns)
@@ -148,7 +148,7 @@ def fetch_detail(contentid: str, kind: str) -> tuple[dict, bool]:
 
 def refresh_detail(contentid: str) -> bool:
     """상세를 처음 보거나 7일이 지났으면 가져와 저장한다. 저장했으면 True."""
-    if not (config.USE_SUPABASE and config.TOUR_API_KEY):
+    if not (config.USE_DB and config.TOUR_API_KEY):
         return False
     rows = store.select("tours", {"contentid": contentid}, limit=1)
     if not rows or not needs_detail(rows[0]) or time.monotonic() - _tried.get(contentid, -RETRY_SEC) < RETRY_SEC:
