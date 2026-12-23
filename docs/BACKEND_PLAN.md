@@ -1,6 +1,6 @@
 # [기획서] 주말여행 백엔드 (FastAPI + Supabase)
 
-작성일: 2026-12-22 · 상태: 기획 (코드 작성 전)
+작성일: 2026-12-22 · 상태: 여행지·후기·댓글·신고·관리자 API와 화면 구현. Supabase 적용, TourAPI 동기화, CORS 완료. 배포는 남음
 
 ## 1. 목표
 - 지금 프론트엔드의 샘플 데이터(`mockTours.json`)를 **FastAPI 백엔드 API**로 바꾼다.
@@ -46,7 +46,7 @@ React (Cloudflare) ──/api──> FastAPI ──> Supabase (tours, reviews, c
 | `overview` | 문자열 (없으면 `""`) | 상세, 검색 |
 
 ### 4.2 상세 화면의 추가 정보
-`GET /api/tours/{contentid}`는 4.1의 필드에 아래를 더해서 준다. 필드 이름은 TourAPI 그대로다. 프론트의 `src/components/DetailInfo.jsx`가 이 모양을 쓴다.
+`GET /api/tours/{contentid}`는 4.1의 필드에 아래를 더해서 준다. 필드 이름은 TourAPI 그대로다. 프론트의 `frontend/src/components/DetailInfo.jsx`가 이 모양을 쓴다.
 
 | 응답 필드 | 내용 | 가져오는 곳 |
 |---|---|---|
@@ -95,7 +95,8 @@ TourAPI의 `areacode`는 삭제 예정이라 `lDongRegnCd`를 받아 백엔드�
 | 후기 | 앞뒤 공백 제거 후 1~200자 |
 | 댓글 | 1~200자, 대댓글 없음 |
 | 비밀번호 | 4~20자, 해시로만 저장, 응답에 절대 넣지 않음 |
-| 수정·삭제 | 비밀번호 일치할 때만 |\n| 삭제 보관 | 작성자·관리자가 삭제해도 DB에는 남기고 화면에서만 숨김(soft delete) |
+| 수정·삭제 | 비밀번호 일치할 때만 |
+| 삭제 보관 | 작성자·관리자가 삭제해도 DB에는 남기고 화면에서만 숨김(soft delete) |
 | 좋아요 | 후기에만, 한 사람당 1번 (다시 누르면 취소) |
 | 신고 | 한 사람당 1번, 5건 쌓이면 자동 숨김 |
 | 도배 방지 | 후기 30초에 1개, 댓글 10초에 1개, 비밀번호 5회 틀리면 10분 차단 |
@@ -144,7 +145,8 @@ TourAPI의 `areacode`는 삭제 예정이라 `lDongRegnCd`를 받아 백엔드�
 ### 관리자 (`X-Admin-Key` 헤더 필요)
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/api/admin/reports` | 신고 목록 |\n| GET | `/api/admin/deleted` | 삭제된 후기·댓글 목록 |
+| GET | `/api/admin/reports` | 신고 목록 |
+| GET | `/api/admin/deleted` | 삭제된 후기·댓글 목록 |
 | POST | `/api/admin/{reviews\|comments}/{id}/restore` | 삭제·숨김 복구 |
 | DELETE | `/api/admin/{reviews\|comments}/{id}` | 삭제 (DB에는 남음) |
 
@@ -168,10 +170,9 @@ backend/
   app/
     main.py          # 앱, CORS, 라우터 연결
     config.py        # 환경변수
-    db.py            # Supabase 연결
-    routers/         # tours, reviews, comments, admin
-    schemas/         # 요청·응답 모양 (Pydantic)
-    services/        # 비밀번호, 도배 방지, TourAPI
+    db.py            # Supabase(REST) 연결, 설정이 없으면 임시 저장소
+    routers/         # tours, reviews(후기·댓글), admin
+    services/        # 여행지 데이터, 비밀번호, 후기 규칙 TourAPI 호출·동기화
   scripts/           # seed_mock.py, sync_tours.py
   sql/schema.sql     # 테이블, 트리거, RLS
   tests/
@@ -187,15 +188,15 @@ backend/
 | `HASH_SALT` | IP 해시 |
 | `ALLOWED_ORIGINS` | CORS 허용 주소 |
 
-- 지금 `.gitignore`에는 `.env`가 없으므로, 코드를 만들기 전에 추가한다.
+- `.env`는 `.gitignore`에 있다. 양식은 `backend/.env.example`.
 
 ## 9. 프론트에서 바꿀 것
-- 여행지 목록·상세·찜은 `/api/tours`를 호출한다 (완료. `src/hooks/useApi.js`)
+- 여행지 목록·상세·찜은 `/api/tours`를 호출한다 (완료. `frontend/src/hooks/useApi.js`)
 - 상세 API가 실제 데이터를 주면 `DetailInfo.jsx`의 예시 안내 문구를 지운다
-- 상세 추가 정보 화면(`src/components/DetailInfo.jsx`)은 샘플 데이터로 만들어 두었다
+- 상세 추가 정보 화면(`frontend/src/components/DetailInfo.jsx`)은 샘플 데이터로 만들어 두었다
 - 목록·상세·찜 화면의 불러오는 중 / 오류 상태 (완료)
-- 상세 화면: 후기·댓글 컴포넌트 추가
-- 개발 중에는 `vite.config.js`에서 `/api`를 `http://localhost:8000`으로 프록시 (완료)
+- 상세 화면의 후기·댓글 컴포넌트 (완료. `frontend/src/components/Reviews.jsx`)
+- 개발 중에는 `frontend/vite.config.js`에서 `/api`를 `http://localhost:8000`으로 프록시 (완료)
 
 ## 10. 개발 순서
 1. Supabase 프로젝트 생성, `schema.sql` 적용
@@ -209,7 +210,8 @@ backend/
 
 ## 11. 완료 조건
 - 빈 후기, 공백만 있는 후기, 201자 후기는 거절되고 200자는 저장된다.
-- 틀린 비밀번호로는 수정·삭제가 안 된다.\n- 삭제한 후기·댓글은 화면에서 사라지지만 DB에는 남는다.
+- 틀린 비밀번호로는 수정·삭제가 안 된다.
+- 삭제한 후기·댓글은 화면에서 사라지지만 DB에는 남는다.
 - 공개 키로 Supabase에 직접 쓰면 거절된다.
 - 좋아요와 신고는 한 사람당 한 번만 반영되고, 신고 5건이면 숨겨진다.
 - 30초 안에 두 번째 후기를 올리면 거절된다.

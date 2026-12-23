@@ -31,3 +31,12 @@ dist-ssr
 !.env.example
 .venv/
 __pycache__/
+
+# Cloudflare Workers 빌드
+backend/worker/src/app/
+uv.lock
+pylock.toml
+.venv*/
+python_modules/
+.wrangler/
+.dev.vars*

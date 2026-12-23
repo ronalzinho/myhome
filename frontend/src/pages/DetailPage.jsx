@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import DetailInfo from '../components/DetailInfo'
+import Reviews from '../components/Reviews'
 import { EmptyState, HeartIcon, LoadError, Loading, Pills, TourCard, TourImage } from '../components/Parts'
 import { useSaved } from '../context/useSaved'
 import { useApi } from '../hooks/useApi'
@@ -66,6 +67,8 @@ export default function DetailPage() {
       </div>
 
       <DetailInfo key={tour.contentid} tour={tour} />
+
+      <Reviews key={`reviews-${tour.contentid}`} contentid={tour.contentid} />
 
       <section>
         <h2 className="h2">함께 둘러볼 만한 곳</h2>

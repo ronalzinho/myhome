@@ -23,7 +23,7 @@ export function TourImage({ tour }) {
   if (tour.firstimage && tour.firstimage !== failedSrc) {
     return (
       <img
-        className="img-fill"
+        className={tour.cpyrhtDivCd === 'Type3' ? 'img-fill img-whole' : 'img-fill'}
         src={tour.firstimage}
         alt=""
         loading="lazy"

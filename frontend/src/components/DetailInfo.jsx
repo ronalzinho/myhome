@@ -56,7 +56,9 @@ export default function DetailInfo({ tour }) {
 
   return (
     <>
-      <p className="sample-note">아래 상세 정보는 화면 확인용 예시 데이터예요. 실제 운영 시간·요금 등과 다를 수 있어요.</p>
+      {d.source === 'sample' && <p className="sample-note">아래 상세 정보는 화면 확인용 예시 데이터예요. 실제 운영 시간·요금 등과 다를 수 있어요.</p>}
+      {d.source === 'pending' && <p className="sample-note">상세 정보를 아직 모두 가져오지 못했어요. 잠시 뒤 다시 확인해 주세요.</p>}
+      {d.source === 'tourapi' && <p className="sample-note">정보 출처: 한국관광공사. 방문 전에 운영 시간·요금을 확인해 주세요.</p>}
 
       <Box title="이용 안내">
         <Rows rows={introRows} />
@@ -93,7 +95,7 @@ export default function DetailInfo({ tour }) {
         {d.images?.length ? (
           <div className="gallery">
             {d.images.map((img) => (
-              <figure key={img.imgname}>
+              <figure key={img.originimgurl || img.imgname}>
                 <div className="gallery-img">
                   {img.originimgurl ? (
                     <img src={img.originimgurl} alt={img.imgname} loading="lazy" />
@@ -124,7 +126,7 @@ export default function DetailInfo({ tour }) {
         <Rows
           rows={BARRIER.map(([key, label]) => {
             const v = d.barrierFree?.[key]
-            return [label, FLAGS.has(key) && v ? (v === '1' ? '있음' : '없음') : v]
+            return [label, FLAGS.has(key) && (v === '1' || v === '0') ? (v === '1' ? '있음' : '없음') : v]
           })}
         />
       </Box>
