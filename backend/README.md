@@ -56,3 +56,13 @@ backend/.venv/Scripts/python.exe backend/scripts/sync_tours.py
 ```powershell
 backend/.venv/Scripts/python.exe -m unittest discover -s backend/tests
 ```
+
+## Cloudflare Workers 배포
+
+```powershell
+backend/.venv/Scripts/python.exe backend/worker/deploy.py
+```
+
+- 처음에는 브라우저에서 Cloudflare 접근을 허용해야 합니다. 비밀값은 `.env` 에서 읽어 올립니다.
+- Workers 에는 소켓, 스레드, scrypt 가 없어 `app/runtime.py` 가 대신 처리합니다.
+- Pages 는 `frontend/functions/api/[[path]].js` 가 서비스 바인딩 `API` 로 Worker 에 요청을 넘깁니다.

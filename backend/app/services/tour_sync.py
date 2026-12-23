@@ -4,7 +4,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-from app import config
+from app import config, runtime
 from app.db import now_iso, store
 from app.errors import ApiError
 from app.services import tour_api
@@ -76,11 +76,11 @@ def replace_sample(contentid: str) -> bool:
     return True
 
 
-def select_all() -> list[dict]:
+def select_all(where: dict | None = None, columns: str = "*") -> list[dict]:
     """Supabase 는 한 번에 1000행까지만 주므로 나눠 읽는다."""
     rows: list[dict] = []
     while True:
-        page = store.select("tours", order=[("contentid", False)], limit=1000, offset=len(rows))
+        page = store.select("tours", where, [("contentid", False)], 1000, len(rows), columns)
         rows += page
         if len(page) < 1000:
             return rows
@@ -112,8 +112,11 @@ def fetch_detail(contentid: str, kind: str) -> tuple[dict, bool]:
             print(f"TourAPI {error}")
             return error
 
-    with ThreadPoolExecutor(len(calls)) as pool:
-        results = dict(zip(calls, pool.map(run, calls.values())))
+    if runtime.IS_WORKER:
+        results = {name: run(entry) for name, entry in calls.items()}
+    else:
+        with ThreadPoolExecutor(len(calls)) as pool:
+            results = dict(zip(calls, pool.map(run, calls.values())))
 
     barrier = results.get("barrier_free")
     if isinstance(barrier, tour_api.TourApiError) and barrier.status == 403:

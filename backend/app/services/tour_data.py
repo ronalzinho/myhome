@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 from app import config
+from app.db import store
 from app.services import tour_sync
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -60,24 +61,42 @@ def from_files() -> tuple[list[dict], dict]:
     return [basic(t) for t in load("mockTours.json")["items"]], load("mockDetails.json")
 
 
-_cache: tuple[float, tuple] | None = None
+LIST_COLUMNS = ",".join((*TOUR_FIELDS, "firstimage", "cpyrht_div_cd"))
+TTL_SEC = 60
+
+_cache: tuple[float, list[dict]] | None = None
 
 
-def data() -> tuple[list[dict], dict]:
-    """(여행지 목록, contentid 별 상세). Supabase 는 60초 동안 다시 쓰지 않고 읽는다."""
+def all_tours() -> list[dict]:
+    """여행지 목록(기본 필드). Supabase 는 60초 동안 다시 쓰지 않고 읽는다."""
     global _cache
-    if not config.USE_SUPABASE:
-        if _cache is None:
-            _cache = (0, from_files())
-        return _cache[1]
-    if _cache is None or time.monotonic() - _cache[0] > 60:
-        rows = tour_sync.select_all()
-        tours = sorted((basic(r) for r in rows), key=lambda t: (not t["firstimage"], t["title"]))
-        details = {r["contentid"]: {name: r[col] for col, name in COLUMNS.items() if r[col] is not None} for r in rows}
-        for r in rows:
-            details[r["contentid"]]["source"] = "tourapi" if r.get("detail_synced_at") else "pending"
-        _cache = (time.monotonic(), (tours, details))
+    if _cache is None or (config.USE_SUPABASE and time.monotonic() - _cache[0] > TTL_SEC):
+        if config.USE_SUPABASE:
+            rows = tour_sync.select_all(columns=LIST_COLUMNS)
+            tours = sorted((basic(r) for r in rows), key=lambda t: (not t["firstimage"], t["title"]))
+        else:
+            tours = from_files()[0]
+        _cache = (time.monotonic(), tours)
     return _cache[1]
+
+
+def raw_detail(contentid: str) -> dict:
+    if not config.USE_SUPABASE:
+        return from_files()[1].get(contentid, {})
+    rows = store.select("tours", {"contentid": contentid}, limit=1)
+    if not rows:
+        return {}
+    row = rows[0]
+    found = {name: row[col] for col, name in COLUMNS.items() if row[col] is not None}
+    found["source"] = "tourapi" if row.get("detail_synced_at") else "pending"
+    return found
+
+
+def festival_intros() -> dict[str, dict]:
+    if not config.USE_SUPABASE:
+        return {key: value.get("intro", {}) for key, value in from_files()[1].items()}
+    rows = tour_sync.select_all({"contenttypeid": "15"}, "contentid,intro")
+    return {r["contentid"]: r["intro"] for r in rows}
 
 
 def refresh(contentid: str):
@@ -85,14 +104,6 @@ def refresh(contentid: str):
     global _cache
     if tour_sync.refresh_detail(contentid):
         _cache = None
-
-
-def all_tours() -> list[dict]:
-    return data()[0]
-
-
-def raw_detail(contentid: str) -> dict:
-    return data()[1].get(contentid, {})
 
 
 def find(contentid: str) -> dict | None:
@@ -155,9 +166,10 @@ def nearby(tour: dict, radius_km: float = 20) -> list[dict]:
 
 def festivals(areacode: str) -> list[dict]:
     found = []
+    intros = festival_intros()
     for t in all_tours():
         if t["contenttypeid"] == "15" and t["areacode"] == areacode:
-            intro = raw_detail(t["contentid"]).get("intro", {})
+            intro = intros.get(t["contentid"]) or {}
             found.append({**t, **{k: clean(intro.get(k)) for k in ("eventstartdate", "eventenddate")}})
     today = date.today().strftime("%Y%m%d")
     upcoming = [t for t in found if t["eventenddate"] >= today]

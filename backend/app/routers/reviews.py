@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 
-from app import config
+from app import config, runtime
 from app.db import Conflict, now_iso, store
 from app.errors import ApiError
 from app.routers.tours import must_find
@@ -31,6 +31,9 @@ class Report(BaseModel):
 
 
 def visitor(request: Request) -> str:
+    # Workers 에서는 Cloudflare 가 넣어 주는 방문자 IP 헤더를 쓴다.
+    if runtime.IS_WORKER:
+        return security.visitor_hash(request.headers.get("cf-connecting-ip", ""))
     return security.visitor_hash(request.client.host if request.client else "")
 
 

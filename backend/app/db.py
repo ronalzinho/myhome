@@ -6,12 +6,10 @@ order 값: [("컬럼", 내림차순 여부), ...]
 
 import json
 import threading
-import urllib.error
 import urllib.parse
-import urllib.request
 from datetime import datetime, timezone
 
-from app import config
+from app import config, runtime
 from app.errors import ApiError
 
 
@@ -38,15 +36,14 @@ class SupabaseStore:
             headers["Prefer"] = prefer
         data = None if body is None else json.dumps(body).encode()
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, data, headers, method=method), timeout=10) as res:
-                text = res.read().decode()
-                return (json.loads(text) if text else []), res.headers.get("Content-Range", "")
-        except urllib.error.HTTPError as error:
-            if error.code == 409:
-                raise Conflict from None
-            print(f"Supabase {method} {table} 실패: {error.code} {error.read().decode(errors='replace')[:300]}")
-        except (urllib.error.URLError, TimeoutError) as error:
-            print(f"Supabase 연결 실패: {error}")
+            status, text, content_range = runtime.http(method, url, headers, data)
+            if status == 409:
+                raise Conflict
+            if status < 400:
+                return (json.loads(text) if text else []), content_range
+            print(f"Supabase {method} {table} 실패: {status} {text[:300]}")
+        except runtime.NetworkError:
+            print("Supabase 연결 실패")
         raise ApiError(502, "DB_ERROR", "저장소에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.")
 
     @staticmethod
@@ -63,8 +60,8 @@ class SupabaseStore:
                 params.append((column, f"eq.{str(value).lower() if isinstance(value, bool) else value}"))
         return params
 
-    def select(self, table, where=None, order=(), limit=None, offset=0):
-        params = [("select", "*"), *self._filters(where)]
+    def select(self, table, where=None, order=(), limit=None, offset=0, columns="*"):
+        params = [("select", columns), *self._filters(where)]
         if order:
             params.append(("order", ",".join(f"{c}.{'desc' if d else 'asc'}" for c, d in order)))
         if limit is not None:
@@ -128,7 +125,7 @@ class MemoryStore:
     def _rows(self, table, where):
         return [r for r in self.tables.get(table, []) if self._match(r, where)]
 
-    def select(self, table, where=None, order=(), limit=None, offset=0):
+    def select(self, table, where=None, order=(), limit=None, offset=0, columns="*"):
         with self.lock:
             rows = self._rows(table, where)
             for column, desc in reversed(order):
@@ -189,4 +186,5 @@ class MemoryStore:
                     self._count_comments(item["review_id"])
 
 
+# Workers 인지는 import 시점에도 알 수 있고, 키 값은 요청할 때 읽는다.
 store = SupabaseStore() if config.USE_SUPABASE else MemoryStore()
