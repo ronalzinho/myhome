@@ -4,6 +4,7 @@ Workers 는 배포할 때 코드를 미리 실행해 두므로, 값은 import �
 """
 
 import os
+import re
 import secrets
 from pathlib import Path
 
@@ -37,15 +38,17 @@ def get(name: str, default: str = "") -> str:
 
 
 def __getattr__(name: str):
-    """config.SUPABASE_URL 처럼 쓰면 그때 읽는다."""
+    """config.DATABASE_URL 처럼 쓰면 그때 읽는다."""
     global _local_salt
-    if name == "SUPABASE_URL":
-        return get(name).rstrip("/")
-    if name in ("SUPABASE_SECRET_KEY", "ADMIN_KEY", "TOUR_API_KEY"):
+    if name == "DATABASE_URL":
+        # Neon 화면에서 psql 명령째 복사해도 주소만 골라 쓴다.
+        found = re.search(r"postgres(ql)?://[^\s'\"]+", get(name))
+        return found.group(0) if found else ""
+    if name in ("ADMIN_KEY", "TOUR_API_KEY"):
         return get(name)
-    if name == "USE_SUPABASE":
+    if name == "USE_DB":
         # Workers 에서는 메모리 저장소를 쓰지 않는다. 설정이 없으면 오류로 알린다.
-        return IS_WORKER or bool(get("SUPABASE_URL") and get("SUPABASE_SECRET_KEY"))
+        return IS_WORKER or bool(__getattr__("DATABASE_URL"))
     if name == "HASH_SALT":
         salt = get(name)
         if not salt and not IS_WORKER:

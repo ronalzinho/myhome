@@ -1,4 +1,4 @@
-"""여행지 데이터. Supabase 설정이 있으면 tours 테이블을, 없으면 backend/data 의 샘플 파일을 읽는다."""
+"""여행지 데이터. Neon 설정이 있으면 tours 테이블을, 없으면 backend/data 의 샘플 파일을 읽는다."""
 
 import json
 import math
@@ -68,10 +68,10 @@ _cache: tuple[float, list[dict]] | None = None
 
 
 def all_tours() -> list[dict]:
-    """여행지 목록(기본 필드). Supabase 는 60초 동안 다시 쓰지 않고 읽는다."""
+    """여행지 목록(기본 필드). Neon 는 60초 동안 다시 쓰지 않고 읽는다."""
     global _cache
-    if _cache is None or (config.USE_SUPABASE and time.monotonic() - _cache[0] > TTL_SEC):
-        if config.USE_SUPABASE:
+    if _cache is None or (config.USE_DB and time.monotonic() - _cache[0] > TTL_SEC):
+        if config.USE_DB:
             rows = tour_sync.select_all(columns=LIST_COLUMNS)
             tours = sorted((basic(r) for r in rows), key=lambda t: (not t["firstimage"], t["title"]))
         else:
@@ -81,7 +81,7 @@ def all_tours() -> list[dict]:
 
 
 def raw_detail(contentid: str) -> dict:
-    if not config.USE_SUPABASE:
+    if not config.USE_DB:
         return from_files()[1].get(contentid, {})
     rows = store.select("tours", {"contentid": contentid}, limit=1)
     if not rows:
@@ -93,7 +93,7 @@ def raw_detail(contentid: str) -> dict:
 
 
 def festival_intros() -> dict[str, dict]:
-    if not config.USE_SUPABASE:
+    if not config.USE_DB:
         return {key: value.get("intro", {}) for key, value in from_files()[1].items()}
     rows = tour_sync.select_all({"contenttypeid": "15"}, "contentid,intro")
     return {r["contentid"]: r["intro"] for r in rows}

@@ -1,6 +1,6 @@
-# [설계서] 데이터베이스 테이블 (Supabase / PostgreSQL)
+# [설계서] 데이터베이스 테이블 (Neon / PostgreSQL)
 
-작성일: 2026-12-22 · 상태: Supabase에 적용 완료 (`backend/sql/schema.sql`) · 기준: [BACKEND_PLAN.md](BACKEND_PLAN.md)
+작성일: 2026-12-22 · 상태: Neon에 적용 완료 (`backend/sql/schema.sql`, 2026-12-23 이전) · 기준: [BACKEND_PLAN.md](BACKEND_PLAN.md)
 
 ## 1. 전체 관계
 
@@ -108,8 +108,8 @@ PK는 (`review_id`, `visitor_hash`)라서 같은 사람이 두 번 누를 수 �
 | 관리자 복구 | `deleted_at`, `deleted_by`를 비우고 `is_hidden = false`, `report_count = 0` | 다시 보임 |
 
 - 삭제된 후기의 댓글, 좋아요, 신고 기록도 그대로 남는다.
-- 백엔드 계정(`service_role`)에서 `reviews`, `comments`, `reports`의 삭제 권한을 뺀다. 코드에 실수가 있어도 지워지지 않는다.
-- Supabase 대시보드(관리자 계정)에서는 직접 지울 수 있다. 다만 댓글·좋아요·신고가 달린 글은 외래 키 때문에 바로 지워지지 않는다.
+- 백엔드 코드에는 `reviews`, `comments`, `reports`를 지우는 기능이 없다. 삭제는 표시만 남긴다.
+- Neon 콘솔(관리자)에서는 직접 지울 수 있다. 다만 댓글·좋아요·신고가 달린 글은 외래 키 때문에 바로 지워지지 않는다.
 - 좋아요 취소(`review_likes`)와 오래된 `password_failures`는 지금처럼 실제로 지운다.
 
 ## 3. 생성 SQL (`backend/sql/schema.sql`)
@@ -268,21 +268,7 @@ end $$;
 create trigger trg_report after insert on reports
 for each row execute function apply_report();
 
--- 접근 제한: RLS를 켜고 정책은 만들지 않는다. 백엔드(service_role)만 접근한다.
-alter table tours             enable row level security;
-alter table reviews           enable row level security;
-alter table comments          enable row level security;
-alter table review_likes      enable row level security;
-alter table reports           enable row level security;
-alter table password_failures enable row level security;
-
-revoke all on tours, reviews, comments, review_likes, reports, password_failures
-  from anon, authenticated;
-grant all on tours, reviews, comments, review_likes, reports, password_failures
-  to service_role;
-
--- 후기·댓글·신고는 백엔드에서도 지울 수 없게 한다.
-revoke delete, truncate on reviews, comments, reports from service_role;
+-- 접근: 브라우저는 DB에 직접 붙지 않는다. DATABASE_URL 을 가진 백엔드만 접근한다.
 ```
 
 ## 4. 백엔드가 지켜야 할 것

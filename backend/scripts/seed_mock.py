@@ -1,4 +1,4 @@
-"""샘플 여행지 12곳을 Supabase tours 테이블에 넣는다. 다시 실행해도 된다.
+"""샘플 여행지 12곳을 Neon tours 테이블에 넣는다. 다시 실행해도 된다.
 
 실행: backend/.venv/Scripts/python.exe backend/scripts/seed_mock.py
 """
@@ -15,8 +15,8 @@ from app.services import tour_data  # noqa: E402
 
 
 def main():
-    if not config.USE_SUPABASE:
-        sys.exit("backend/.env 에 SUPABASE_URL 과 SUPABASE_SECRET_KEY 를 먼저 넣어 주세요.")
+    if not config.USE_DB:
+        sys.exit("backend/.env 에 DATABASE_URL 을 먼저 넣어 주세요.")
     tours, details = tour_data.from_files()
     empty = {"intro": {}, "info": [], "images": [], "pet": None, "barrier_free": None}
     rows = []

@@ -1,4 +1,4 @@
-"""TourAPI 에서 여행지 목록을 가져와 Supabase tours 테이블에 저장한다. 다시 실행해도 된다.
+"""TourAPI 에서 여행지 목록을 가져와 Neon tours 테이블에 저장한다. 다시 실행해도 된다.
 
 실행: backend/.venv/Scripts/python.exe backend/scripts/sync_tours.py
 --rows N : 지역·분류마다 가져올 개수 (기본 20). API 는 28번 호출한다.
@@ -20,8 +20,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--rows", type=int, default=20, choices=range(1, 101), metavar="1~100")
     rows_per = parser.parse_args().rows
-    if not (config.USE_SUPABASE and config.TOUR_API_KEY):
-        sys.exit("backend/.env 에 SUPABASE_URL, SUPABASE_SECRET_KEY, TOUR_API_KEY 가 필요해요.")
+    if not (config.USE_DB and config.TOUR_API_KEY):
+        sys.exit("backend/.env 에 DATABASE_URL, TOUR_API_KEY 가 필요해요.")
 
     found, dates, failed = {}, {}, 0
     today = date.today().strftime("%Y%m%d")

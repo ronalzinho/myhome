@@ -1,6 +1,6 @@
-# [기획서] 주말여행 백엔드 (FastAPI + Supabase)
+# [기획서] 주말여행 백엔드 (FastAPI + Neon)
 
-작성일: 2026-12-22 · 상태: 여행지·후기·댓글·신고·관리자 API와 화면 구현. Supabase 적용, TourAPI 동기화, CORS 완료. 배포는 남음
+작성일: 2026-12-22 · 수정: 2026-12-23 (DB를 Supabase에서 Neon으로 이전) · 상태: Cloudflare Workers 배포 완료
 
 ## 1. 목표
 - 지금 프론트엔드의 샘플 데이터(`mockTours.json`)를 **FastAPI 백엔드 API**로 바꾼다.
@@ -14,7 +14,7 @@
 | 게시판 | 여행지 후기만 (별도 자유 게시판 없음) |
 | 부가 기능 | 댓글, 좋아요, 신고·관리자 삭제, 도배 방지 |
 | 수정·삭제 | 작성할 때 정한 글 비밀번호 |
-| DB | Supabase (PostgreSQL) |
+| DB | Neon (PostgreSQL) |
 | 서버 | Python FastAPI |
 
 **후기 규칙:** 빈 후기 거절(공백만 있어도 빈 것), 200자 초과 거절, 저장은 백엔드에서만.
@@ -22,12 +22,12 @@
 ## 3. 구조
 
 ```
-React (Cloudflare) ──/api──> FastAPI ──> Supabase (tours, reviews, comments ...)
+React (Cloudflare) ──/api──> FastAPI ──> Neon (tours, reviews, comments ...)
                                    └───> 한국관광공사 TourAPI (동기화할 때만)
 ```
 
-- 프론트는 Supabase에 직접 접속하지 않는다. Supabase 키도 프론트에 두지 않는다.
-- 모든 테이블에 RLS를 켜고 **정책은 만들지 않는다**. 공개 키로는 읽기·쓰기가 안 되고, 백엔드의 secret key(service_role)만 접근한다.
+- 프론트는 DB에 직접 접속하지 않는다. 접속 주소도 프론트에 두지 않는다.
+- 접속 주소(`DATABASE_URL`)를 가진 백엔드만 DB를 읽고 쓴다. Workers에서는 Neon의 SQL-over-HTTP를 쓴다.
 - 찜하기는 지금처럼 브라우저(localStorage)에 둔다.
 
 ## 4. 여행지 데이터
@@ -73,7 +73,7 @@ TourAPI의 `areacode`는 삭제 예정이라 `lDongRegnCd`를 받아 백엔드�
 | 프론트 `areacode` | 1 | 31 | 32 | 35 | 37 | 6 | 39 |
 
 ### 4.4 가져오는 방식
-화면 요청마다 TourAPI를 부르지 않고, **Supabase에 저장해 두고 거기서 읽는다.** (개발계정 트래픽 1,000 절약)
+화면 요청마다 TourAPI를 부르지 않고, **DB에 저장해 두고 거기서 읽는다.** (개발계정 트래픽 1,000 절약)
 
 1. **1단계:** `mockTours.json` 12곳을 `tours` 테이블에 넣는다. 활용신청 전에도 개발할 수 있다.
 2. **2단계:** 동기화 스크립트가 `areaBasedList2`로 목록을 가져와 저장한다.
@@ -170,11 +170,11 @@ backend/
   app/
     main.py          # 앱, CORS, 라우터 연결
     config.py        # 환경변수
-    db.py            # Supabase(REST) 연결, 설정이 없으면 임시 저장소
+    db.py            # Neon(HTTP) 연결, 설정이 없으면 임시 저장소
     routers/         # tours, reviews(후기·댓글), admin
     services/        # 여행지 데이터, 비밀번호, 후기 규칙 TourAPI 호출·동기화
   scripts/           # seed_mock.py, sync_tours.py
-  sql/schema.sql     # 테이블, 트리거, RLS
+  sql/schema.sql     # 테이블, 트리거
   tests/
   requirements.txt
   .env.example
@@ -182,7 +182,7 @@ backend/
 
 | 환경변수 | 용도 |
 |---|---|
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | DB 접속 |
+| `DATABASE_URL` | DB 접속 |
 | `TOUR_API_KEY` | 관광정보 서비스 키 |
 | `ADMIN_KEY` | 관리자 기능 |
 | `HASH_SALT` | IP 해시 |
@@ -199,7 +199,7 @@ backend/
 - 개발 중에는 `frontend/vite.config.js`에서 `/api`를 `http://localhost:8000`으로 프록시 (완료)
 
 ## 10. 개발 순서
-1. Supabase 프로젝트 생성, `schema.sql` 적용
+1. Neon 프로젝트 생성, `schema.sql` 적용
 2. FastAPI 뼈대, 샘플 12곳(`backend/data/`) 넣기, 여행지·상세 API
 3. 프론트를 여행지 API에 연결
 4. 후기 작성·목록·수정·삭제
@@ -212,7 +212,7 @@ backend/
 - 빈 후기, 공백만 있는 후기, 201자 후기는 거절되고 200자는 저장된다.
 - 틀린 비밀번호로는 수정·삭제가 안 된다.
 - 삭제한 후기·댓글은 화면에서 사라지지만 DB에는 남는다.
-- 공개 키로 Supabase에 직접 쓰면 거절된다.
+- 접속 주소 없이는 DB에 접근할 수 없다.
 - 좋아요와 신고는 한 사람당 한 번만 반영되고, 신고 5건이면 숨겨진다.
 - 30초 안에 두 번째 후기를 올리면 거절된다.
 - 기존 필터·검색·상세·찜 기능이 그대로 동작한다.

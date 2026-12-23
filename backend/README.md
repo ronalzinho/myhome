@@ -18,13 +18,13 @@ backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --por
 
 API 문서: http://localhost:8000/docs · 저장소 확인: http://localhost:8000/api/status
 
-## Supabase 연결
+## Neon 연결
 
 설정이 없으면 **임시 저장소(memory)** 로 동작하고, 서버를 끄면 후기가 사라집니다.
 
-1. https://supabase.com/dashboard 에서 새 프로젝트를 만듭니다.
+1. https://console.neon.tech 에서 프로젝트를 만듭니다.
 2. SQL Editor에 `backend/sql/schema.sql` 전체를 붙여 넣고 한 번 실행합니다.
-3. 프로젝트의 URL과 secret key를 `backend/.env` 의 `SUPABASE_URL`, `SUPABASE_SECRET_KEY` 에 넣습니다. 공개(publishable/anon) 키가 아닙니다.
+3. Connect 버튼에서 접속 주소를 복사해 `backend/.env` 의 `DATABASE_URL` 에 넣습니다. 이 주소에는 비밀번호가 들어 있습니다.
 4. 샘플 여행지 12곳을 넣습니다.
 
 ```powershell
@@ -35,7 +35,7 @@ backend/.venv/Scripts/python.exe backend/scripts/seed_mock.py
 
 ## 관광공사 실제 데이터
 
-Supabase 와 `TOUR_API_KEY` 가 설정된 상태에서 실행합니다. 지역·분류마다 20곳을 가져옵니다(API 28번 호출).
+Neon 와 `TOUR_API_KEY` 가 설정된 상태에서 실행합니다. 지역·분류마다 20곳을 가져옵니다(API 28번 호출).
 
 ```powershell
 backend/.venv/Scripts/python.exe backend/scripts/sync_tours.py
